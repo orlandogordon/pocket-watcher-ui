@@ -82,7 +82,7 @@ export function AccountsPage() {
       </div>
 
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-xl font-semibold">Accounts</h1>
         <div className="flex items-center gap-2">
           <Button size="sm" variant="outline" asChild>
@@ -114,11 +114,11 @@ export function AccountsPage() {
             <TableHeader>
               <TableRow>
                 <TableHead>Name</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead>Institution</TableHead>
-                <TableHead>Last 4</TableHead>
+                <TableHead className="max-md:hidden">Type</TableHead>
+                <TableHead className="max-md:hidden">Institution</TableHead>
+                <TableHead className="max-md:hidden">Last 4</TableHead>
                 <TableHead className="text-right">Balance</TableHead>
-                <TableHead className="w-[80px]" />
+                <TableHead className="md:w-[80px]" />
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -135,14 +135,23 @@ export function AccountsPage() {
                       >
                         {account.account_name}
                       </Link>
+                      <p className="text-xs font-normal text-muted-foreground md:hidden">
+                        {[
+                          TYPE_LABELS[account.account_type] ?? account.account_type,
+                          account.institution_name,
+                          account.account_number_last4 && `••${account.account_number_last4}`,
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </p>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="max-md:hidden">
                       <Badge variant="secondary">
                         {TYPE_LABELS[account.account_type] ?? account.account_type}
                       </Badge>
                     </TableCell>
-                    <TableCell>{account.institution_name}</TableCell>
-                    <TableCell>{account.account_number_last4 ?? '—'}</TableCell>
+                    <TableCell className="max-md:hidden">{account.institution_name}</TableCell>
+                    <TableCell className="max-md:hidden">{account.account_number_last4 ?? '—'}</TableCell>
                     <TableCell
                       className={`text-right font-medium tabular-nums ${
                         isNegative ? 'text-red-500' : 'text-green-600'
@@ -156,6 +165,7 @@ export function AccountsPage() {
                           size="icon"
                           variant="ghost"
                           className="h-7 w-7"
+                          aria-label="Edit account"
                           onClick={() => openEdit(account)}
                         >
                           <Pencil className="h-3.5 w-3.5" />
@@ -164,6 +174,7 @@ export function AccountsPage() {
                           size="icon"
                           variant="ghost"
                           className="h-7 w-7 text-destructive hover:text-destructive"
+                          aria-label="Delete account"
                           onClick={() => setDeleteTarget(account)}
                         >
                           <Trash2 className="h-3.5 w-3.5" />

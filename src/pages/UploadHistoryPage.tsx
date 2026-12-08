@@ -100,7 +100,7 @@ export function UploadHistoryPage() {
               ← Back to Uploads
             </Link>
           </div>
-          <h1 className="text-2xl font-semibold">Upload History</h1>
+          <h1 className="text-xl font-semibold sm:text-2xl">Upload History</h1>
         </div>
       </div>
 
@@ -128,12 +128,12 @@ export function UploadHistoryPage() {
             <TableHeader>
               <TableRow>
                 <TableHead className="w-10" />
-                <TableHead className="w-24">ID</TableHead>
+                <TableHead className="w-24 max-md:hidden">ID</TableHead>
                 <TableHead>Institution</TableHead>
                 <TableHead className="w-36">Status</TableHead>
-                <TableHead className="w-44">Created</TableHead>
-                <TableHead className="w-44">Completed</TableHead>
-                <TableHead className="w-32 text-right">Imported</TableHead>
+                <TableHead className="w-44 max-md:hidden">Created</TableHead>
+                <TableHead className="w-44 max-md:hidden">Completed</TableHead>
+                <TableHead className="text-right md:w-32">Imported</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -154,15 +154,18 @@ export function UploadHistoryPage() {
                         )}
                       </Button>
                     </TableCell>
-                    <TableCell className="text-sm text-muted-foreground font-mono" title={job.uuid}>
+                    <TableCell className="text-sm text-muted-foreground font-mono max-md:hidden" title={job.uuid}>
                       {job.uuid.slice(0, 8)}
                     </TableCell>
-                    <TableCell className="text-sm">{institutionLabel(job.institution)}</TableCell>
+                    <TableCell className="text-sm">
+                      {institutionLabel(job.institution)}
+                      <p className="text-xs text-muted-foreground md:hidden">{formatDateTime(job.created_at)}</p>
+                    </TableCell>
                     <TableCell>{statusBadge(job.status)}</TableCell>
-                    <TableCell className="text-sm text-muted-foreground">
+                    <TableCell className="text-sm text-muted-foreground max-md:hidden">
                       {formatDateTime(job.created_at)}
                     </TableCell>
-                    <TableCell className="text-sm text-muted-foreground">
+                    <TableCell className="text-sm text-muted-foreground max-md:hidden">
                       {job.completed_at ? formatDateTime(job.completed_at) : '—'}
                     </TableCell>
                     <TableCell className="text-sm text-right">

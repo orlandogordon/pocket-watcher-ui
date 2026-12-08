@@ -231,7 +231,32 @@ export function DebtPage() {
             <CardTitle className="text-base">Debt Accounts</CardTitle>
           </CardHeader>
           <CardContent>
-            <Table>
+            <ul className="divide-y md:hidden">
+              {debtAccounts.map((a) => (
+                <li key={a.id} className="space-y-2 py-3 first:pt-0 last:pb-0">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <Link to={`/debt/${a.id}`} className="font-medium underline underline-offset-2">
+                        {a.account_name}
+                      </Link>
+                      <p className="text-xs text-muted-foreground">{a.institution_name}</p>
+                    </div>
+                    <p className="shrink-0 font-semibold tabular-nums">{formatCurrency(a.balance)}</p>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs text-muted-foreground tabular-nums">
+                      {a.interest_rate ? `${(parseFloat(a.interest_rate) * 100).toFixed(2)}% APR` : 'No rate'}
+                      {' · '}
+                      Min {a.minimum_payment ? formatCurrency(a.minimum_payment) : '—'}
+                    </p>
+                    <Button size="sm" variant="outline" onClick={() => setPaymentDialogUuid(a.id)}>
+                      <Plus className="h-3.5 w-3.5 mr-1" /> Payment
+                    </Button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <Table className="max-md:hidden">
               <TableHeader>
                 <TableRow>
                   <TableHead>Name</TableHead>
@@ -310,14 +335,14 @@ export function DebtPage() {
           </CardHeader>
           <CardContent className="space-y-6">
             {/* Controls */}
-            <div className="flex flex-wrap gap-4 items-end">
+            <div className="grid grid-cols-2 items-end gap-4 sm:flex sm:flex-wrap">
               <div className="space-y-1.5">
                 <Label htmlFor="strategy">Strategy</Label>
                 <Select
                   value={strategy}
                   onValueChange={(v) => setStrategy(v as DebtStrategy)}
                 >
-                  <SelectTrigger id="strategy" className="w-[160px]">
+                  <SelectTrigger id="strategy" className="w-full sm:w-[160px]">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -339,7 +364,7 @@ export function DebtPage() {
                     min={0}
                     step={50}
                     placeholder="0.00"
-                    className="w-[160px] pl-7 tabular-nums"
+                    className="w-full pl-7 tabular-nums sm:w-[160px]"
                     value={budgetInput}
                     onChange={(e) => setBudgetInput(e.target.value)}
                   />
@@ -411,7 +436,24 @@ export function DebtPage() {
                 {/* Per-Account Summary Table */}
                 <div>
                   <h3 className="text-sm font-medium mb-2">Per-Account Summary</h3>
-                  <Table>
+                  <ul className="space-y-2 md:hidden">
+                    {schedule.accountSummaries.map((s) => (
+                      <li key={s.accountUuid} className="rounded-md border p-3 text-sm">
+                        <div className="flex items-baseline justify-between gap-2">
+                          <p className="font-medium">{s.accountName}</p>
+                          <p className="text-xs text-muted-foreground tabular-nums">
+                            Paid off {s.payoffDate !== 'N/A' ? formatMonth(s.payoffDate) : 'N/A'}
+                          </p>
+                        </div>
+                        <p className="mt-1 text-xs text-muted-foreground tabular-nums">
+                          Start {formatCurrency(s.startingBalance.toString())} · Interest{' '}
+                          {formatCurrency(s.totalInterestPaid.toString())} · Paid{' '}
+                          {formatCurrency(s.totalPaid.toString())}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                  <Table className="max-md:hidden">
                     <TableHeader>
                       <TableRow>
                         <TableHead>Account</TableHead>

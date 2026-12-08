@@ -60,11 +60,11 @@ export function DocumentsList({ accountUuid }: DocumentsListProps) {
           <TableHeader>
             <TableRow>
               <TableHead>File</TableHead>
-              <TableHead>Institution</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead className="max-md:hidden">Institution</TableHead>
+              <TableHead className="max-sm:hidden">Status</TableHead>
               <TableHead className="text-right">Imported</TableHead>
-              <TableHead className="text-right">Skipped</TableHead>
-              <TableHead>Uploaded</TableHead>
+              <TableHead className="text-right max-md:hidden">Skipped</TableHead>
+              <TableHead className="max-md:hidden">Uploaded</TableHead>
               <TableHead className="w-[88px]" />
             </TableRow>
           </TableHeader>
@@ -82,7 +82,7 @@ export function DocumentsList({ accountUuid }: DocumentsListProps) {
                       onClick={() => setViewing(doc)}
                     >
                       <FileText className="h-4 w-4 shrink-0 text-muted-foreground" />
-                      <span className="max-w-[18rem] truncate">{doc.filename}</span>
+                      <span className="max-w-[9rem] truncate sm:max-w-[18rem]">{doc.filename}</span>
                       {doc.llm_degraded && (
                         <span title="Imported without AI enrichment">
                           <Sparkles className="h-3.5 w-3.5 shrink-0 text-orange-500" />
@@ -100,12 +100,16 @@ export function DocumentsList({ accountUuid }: DocumentsListProps) {
                         </span>
                       )}
                     </button>
+                    <p className="text-xs font-normal text-muted-foreground md:hidden">
+                      {INSTITUTION_LABELS[doc.institution as Institution] ?? doc.institution} ·{' '}
+                      {formatDateTime(doc.created_at)}
+                    </p>
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="max-md:hidden">
                     {INSTITUTION_LABELS[doc.institution as Institution] ??
                       doc.institution}
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="max-sm:hidden">
                     <Badge className={STATUS_VARIANT[doc.status]} variant="secondary">
                       {doc.status}
                     </Badge>
@@ -114,7 +118,7 @@ export function DocumentsList({ accountUuid }: DocumentsListProps) {
                     {imported}
                   </TableCell>
                   <TableCell
-                    className={`text-right tabular-nums ${
+                    className={`text-right tabular-nums max-md:hidden ${
                       skipped > 0
                         ? 'text-muted-foreground'
                         : 'text-muted-foreground/40'
@@ -123,7 +127,7 @@ export function DocumentsList({ accountUuid }: DocumentsListProps) {
                   >
                     {skipped}
                   </TableCell>
-                  <TableCell className="text-sm text-muted-foreground">
+                  <TableCell className="text-sm text-muted-foreground max-md:hidden">
                     {formatDateTime(doc.created_at)}
                   </TableCell>
                   <TableCell>
@@ -134,6 +138,7 @@ export function DocumentsList({ accountUuid }: DocumentsListProps) {
                         className="h-7 w-7"
                         onClick={() => setViewing(doc)}
                         title="View"
+                        aria-label="View"
                       >
                         <Eye className="h-3.5 w-3.5" />
                       </Button>
@@ -143,6 +148,7 @@ export function DocumentsList({ accountUuid }: DocumentsListProps) {
                         className="h-7 w-7 text-destructive hover:text-destructive"
                         onClick={() => setDeleting(doc)}
                         title="Delete"
+                        aria-label="Delete"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </Button>

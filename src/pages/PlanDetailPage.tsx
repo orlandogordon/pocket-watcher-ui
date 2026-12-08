@@ -31,6 +31,7 @@ import { ExpenseFormDialog } from '@/components/financial-plans/ExpenseFormDialo
 import { DeleteExpenseDialog } from '@/components/financial-plans/DeleteExpenseDialog';
 import { formatCurrency } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -148,6 +149,7 @@ export function PlanDetailPage() {
   const [expenseMonth, setExpenseMonth] = useState<string>('');
   const [editExpenseDialog, setEditExpenseDialog] = useState<FinancialPlanExpenseResponse | undefined>();
   const [deleteExpenseTarget, setDeleteExpenseTarget] = useState<FinancialPlanExpenseResponse | null>(null);
+  const inlineEdit = useMediaQuery('(min-width: 640px)');
 
   const toggleExpand = useCallback((monthId: string) => {
     setExpandedMonths((prev) => {
@@ -223,6 +225,21 @@ export function PlanDetailPage() {
 
   function openAddExpense(monthUuid: string) {
     setEditExpenseDialog(undefined);
+    setExpenseMonth(monthUuid);
+    setExpenseFormOpen(true);
+  }
+
+  // Phones edit through the form dialogs; the inline row editors need table width.
+  function editMonth(m: FinancialPlanMonthResponse) {
+    if (inlineEdit) return startEditMonth(m);
+    setEditMonthDialog(m);
+    setDuplicateSource(undefined);
+    setMonthFormOpen(true);
+  }
+
+  function editExpense(monthUuid: string, e: FinancialPlanExpenseResponse) {
+    if (inlineEdit) return startEditExpense(e);
+    setEditExpenseDialog(e);
     setExpenseMonth(monthUuid);
     setExpenseFormOpen(true);
   }
@@ -337,7 +354,7 @@ export function PlanDetailPage() {
       )}
 
       {/* Months header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-base font-semibold">Months</h2>
         <div className="flex items-center gap-2">
           <Button size="sm" variant="outline" onClick={() => setBulkMonthOpen(true)}>
@@ -362,10 +379,10 @@ export function PlanDetailPage() {
               <TableRow>
                 <TableHead className="w-[40px]" />
                 <TableHead>Month</TableHead>
-                <TableHead className="text-right">Planned Income</TableHead>
-                <TableHead className="text-right">Total Expenses</TableHead>
-                <TableHead className="text-right">Net Surplus</TableHead>
-                <TableHead className="w-[140px]" />
+                <TableHead className="text-right"><span className="sm:hidden">Income</span><span className="max-sm:hidden">Planned Income</span></TableHead>
+                <TableHead className="text-right max-sm:hidden">Total Expenses</TableHead>
+                <TableHead className="text-right"><span className="sm:hidden">Net</span><span className="max-sm:hidden">Net Surplus</span></TableHead>
+                <TableHead className="sm:w-[140px]" />
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -420,7 +437,7 @@ export function PlanDetailPage() {
                         ) : (
                           <span
                             className="tabular-nums cursor-pointer hover:underline"
-                            onClick={() => startEditMonth(m)}
+                            onClick={() => editMonth(m)}
                           >
                             {formatCurrency(m.planned_income)}
                           </span>
@@ -428,7 +445,7 @@ export function PlanDetailPage() {
                       </TableCell>
 
                       {/* Total Expenses */}
-                      <TableCell className="text-right tabular-nums">
+                      <TableCell className="text-right tabular-nums max-sm:hidden">
                         {formatCurrency(totalExpenses.toString())}
                       </TableCell>
 
@@ -495,7 +512,7 @@ export function PlanDetailPage() {
                     {isExpanded && (
                       <TableRow key={`${m.id}-expenses`} className="hover:bg-transparent">
                         <TableCell colSpan={6} className="p-0">
-                          <div className="bg-muted/30 px-6 py-3 border-t">
+                          <div className="bg-muted/30 px-2 py-3 border-t sm:px-6">
                             {m.expenses.length === 0 ? (
                               <p className="text-sm text-muted-foreground mb-3">No expenses yet.</p>
                             ) : (
@@ -503,10 +520,10 @@ export function PlanDetailPage() {
                                 <TableHeader>
                                   <TableRow>
                                     <TableHead>Description</TableHead>
-                                    <TableHead>Category</TableHead>
-                                    <TableHead>Type</TableHead>
+                                    <TableHead className="max-sm:hidden">Category</TableHead>
+                                    <TableHead className="max-sm:hidden">Type</TableHead>
                                     <TableHead className="text-right">Amount</TableHead>
-                                    <TableHead className="w-[100px]" />
+                                    <TableHead className="sm:w-[100px]" />
                                   </TableRow>
                                 </TableHeader>
                                 <TableBody>
@@ -533,15 +550,23 @@ export function PlanDetailPage() {
                                           ) : (
                                             <span
                                               className="font-medium cursor-pointer hover:underline"
-                                              onClick={() => startEditExpense(e)}
+                                              onClick={() => editExpense(m.id, e)}
                                             >
                                               {e.description}
                                             </span>
                                           )}
+                                          <p className="text-xs text-muted-foreground sm:hidden">
+                                            {[
+                                              e.category_uuid ? getCategoryLabel(e.category_uuid, categoryMap) : null,
+                                              e.expense_type === 'recurring' ? 'Recurring' : 'One-time',
+                                            ]
+                                              .filter(Boolean)
+                                              .join(' · ')}
+                                          </p>
                                         </TableCell>
 
                                         {/* Category */}
-                                        <TableCell>
+                                        <TableCell className="max-sm:hidden">
                                           {isEditingExp ? (
                                             <Select
                                               value={editingExpenseDraft.category_uuid}
@@ -567,7 +592,7 @@ export function PlanDetailPage() {
                                           ) : (
                                             <span
                                               className="text-muted-foreground cursor-pointer hover:underline"
-                                              onClick={() => startEditExpense(e)}
+                                              onClick={() => editExpense(m.id, e)}
                                             >
                                               {e.category_uuid
                                                 ? getCategoryLabel(e.category_uuid, categoryMap)
@@ -577,7 +602,7 @@ export function PlanDetailPage() {
                                         </TableCell>
 
                                         {/* Type */}
-                                        <TableCell>
+                                        <TableCell className="max-sm:hidden">
                                           {isEditingExp ? (
                                             <Select
                                               value={editingExpenseDraft.expense_type}
@@ -599,7 +624,7 @@ export function PlanDetailPage() {
                                           ) : (
                                             <span
                                               className="cursor-pointer"
-                                              onClick={() => startEditExpense(e)}
+                                              onClick={() => editExpense(m.id, e)}
                                             >
                                               <Badge
                                                 variant="secondary"
@@ -635,7 +660,7 @@ export function PlanDetailPage() {
                                           ) : (
                                             <span
                                               className="tabular-nums cursor-pointer hover:underline"
-                                              onClick={() => startEditExpense(e)}
+                                              onClick={() => editExpense(m.id, e)}
                                             >
                                               {formatCurrency(e.amount)}
                                             </span>
