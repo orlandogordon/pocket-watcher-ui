@@ -55,6 +55,12 @@ export function PaymentFormDialog({
   const create = useCreateDebtPayment();
   const { data: accounts } = useAccounts();
   const [showAdvanced, setShowAdvanced] = useState(false);
+  // Reset local UI state each time the dialog opens.
+  const [prevOpen, setPrevOpen] = useState(open);
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    if (open) setShowAdvanced(false);
+  }
 
   const sourceAccounts = (accounts ?? []).filter(
     (a) => a.account_type !== 'LOAN' && a.account_type !== 'INVESTMENT',
@@ -82,7 +88,6 @@ export function PaymentFormDialog({
         principal_amount: '',
         interest_amount: '',
       });
-      setShowAdvanced(false);
     }
   }, [open, form]);
 

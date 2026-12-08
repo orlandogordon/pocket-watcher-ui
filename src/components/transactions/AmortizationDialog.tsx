@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import {
   Dialog,
@@ -50,10 +50,11 @@ export function AmortizationDialog({ open, onOpenChange, transaction }: Props) {
 
   const hasExisting = !!existing && !loadingExisting;
 
-  // Populate form from existing schedule or reset
-  useEffect(() => {
-    if (!open) return;
-    if (existing) {
+  // Populate form from existing schedule or reset, whenever the dialog opens or the schedule loads.
+  const [synced, setSynced] = useState<{ open: boolean; existing: typeof existing } | null>(null);
+  if (!synced || synced.open !== open || synced.existing !== existing) {
+    setSynced({ open, existing });
+    if (open && existing) {
       const amounts = existing.allocations.map((a) => a.amount);
       const allEqual = amounts.every((a) => a === amounts[0]);
       if (allEqual && existing.allocations.length > 0) {
@@ -63,12 +64,12 @@ export function AmortizationDialog({ open, onOpenChange, transaction }: Props) {
         setMode('custom');
         setCustomRows(existing.allocations.map((a) => ({ month: a.month, amount: a.amount })));
       }
-    } else {
+    } else if (open) {
       setMode('equal');
       setMonths('');
       setCustomRows([emptyRow(), emptyRow()]);
     }
-  }, [open, existing]);
+  }
 
   function updateCustomRow(index: number, patch: Partial<CustomRow>) {
     setCustomRows((prev) => prev.map((r, i) => (i === index ? { ...r, ...patch } : r)));

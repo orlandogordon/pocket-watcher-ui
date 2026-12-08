@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Plus, ArrowRight, ArrowLeft, Wallet, Loader2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -23,6 +23,7 @@ import {
   BATCH_TERMINAL,
   INSTITUTIONS,
   INSTITUTION_LABELS,
+  type BatchListItem,
   type Institution,
 } from '@/types/uploads';
 
@@ -32,6 +33,14 @@ type Step = 'accounts' | 'files' | 'processing';
 // show its summary if it finished within this window (covers "it completed while
 // I was away"). Older terminal batches just fall through to the start screen.
 const RESUME_WINDOW_MS = 10 * 60 * 1000;
+
+function shouldResumeBatch(batch: BatchListItem): boolean {
+  if (!BATCH_TERMINAL.includes(batch.status)) return true;
+  return (
+    batch.completed_at != null &&
+    Date.now() - new Date(batch.completed_at).getTime() < RESUME_WINDOW_MS
+  );
+}
 
 const STEPS: { key: Step; label: string }[] = [
   { key: 'accounts', label: 'Accounts' },
@@ -68,22 +77,15 @@ export function OnboardingPage() {
   // Reattach to an in-flight (or just-finished) batch when the page loads, so
   // leaving and returning during an import doesn't reset to the start screen.
   // Runs once, after the batch list first resolves.
-  const resumeResolved = useRef(false);
-  useEffect(() => {
-    if (resumeResolved.current || !recentBatches) return;
-    resumeResolved.current = true;
+  const [resumeResolved, setResumeResolved] = useState(false);
+  if (!resumeResolved && recentBatches) {
+    setResumeResolved(true);
     const latest = recentBatches[0];
-    if (!latest) return;
-    const nonTerminal = !BATCH_TERMINAL.includes(latest.status);
-    const recentTerminal =
-      !nonTerminal &&
-      latest.completed_at != null &&
-      Date.now() - new Date(latest.completed_at).getTime() < RESUME_WINDOW_MS;
-    if (nonTerminal || recentTerminal) {
+    if (latest && shouldResumeBatch(latest)) {
       setBatchUuid(latest.batch_uuid);
       setStep('processing');
     }
-  }, [recentBatches]);
+  }
 
   const groupsFor = (accountId: string): FormatGroup[] =>
     groups[accountId] ?? [{ id: `${accountId}-0`, institution: '' }];

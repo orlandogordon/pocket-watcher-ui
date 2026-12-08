@@ -68,6 +68,12 @@ export function MonthFormDialog({
   const isEdit = !!month;
   const isDuplicate = !!sourceMonth && !isEdit;
   const [submitError, setSubmitError] = useState<string | null>(null);
+  // Reset local UI state each time the dialog opens.
+  const [prevOpen, setPrevOpen] = useState(open);
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    if (open) setSubmitError(null);
+  }
   const createMonth = useCreatePlanMonth();
   const updateMonth = useUpdatePlanMonth();
   const isPending = createMonth.isPending || updateMonth.isPending;
@@ -79,7 +85,6 @@ export function MonthFormDialog({
 
   useEffect(() => {
     if (open) {
-      setSubmitError(null);
       if (isEdit && month) {
         form.reset({
           year: month.year.toString(),

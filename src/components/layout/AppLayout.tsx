@@ -21,7 +21,7 @@ import {
   LogOut,
 } from 'lucide-react';
 import { useTheme } from '@/hooks/useTheme';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/hooks/useAuth';
 import { useAccounts } from '@/hooks/useAccounts';
 import { useAttentionCount } from '@/hooks/useDataHealth';
 import { Button } from '@/components/ui/button';

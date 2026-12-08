@@ -1,21 +1,9 @@
-import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from 'react';
+import { useEffect, useState, useCallback, type ReactNode } from 'react';
 import { apiFetch } from '@/lib/api';
 import { getStoredToken, setStoredToken, clearStoredToken } from '@/lib/auth-storage';
 import { DEMO_MODE, DEMO_EMAIL, DEMO_PASSWORD } from '@/lib/demo';
 import type { LoginRequest, LoginResponse, UserResponse } from '@/types/auth';
-
-interface AuthState {
-  user: UserResponse | null;
-  isLoading: boolean;
-  /** Demo-mode only: auto-login exhausted its retries (e.g. mid daily reset). */
-  demoAuthFailed: boolean;
-  login: (credentials: LoginRequest) => Promise<void>;
-  logout: () => void;
-  /** Demo-mode only: re-attempt auto-login from the "warming up" screen. */
-  retryDemoLogin: () => void;
-}
-
-const AuthContext = createContext<AuthState | null>(null);
+import { AuthContext } from './auth-context';
 
 const DEMO_LOGIN_RETRIES = 5;
 const DEMO_LOGIN_BACKOFF_MS = 1500;
@@ -126,10 +114,4 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       {children}
     </AuthContext.Provider>
   );
-}
-
-export function useAuth(): AuthState {
-  const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error('useAuth must be used within AuthProvider');
-  return ctx;
 }

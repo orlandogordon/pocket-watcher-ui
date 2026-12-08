@@ -59,6 +59,12 @@ export function ExpenseFormDialog({
 }: ExpenseFormDialogProps) {
   const isEdit = !!expense;
   const [submitError, setSubmitError] = useState<string | null>(null);
+  // Reset local UI state each time the dialog opens.
+  const [prevOpen, setPrevOpen] = useState(open);
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    if (open) setSubmitError(null);
+  }
   const createExpense = useCreatePlanExpense();
   const updateExpense = useUpdatePlanExpense();
   const isPending = createExpense.isPending || updateExpense.isPending;
@@ -83,7 +89,6 @@ export function ExpenseFormDialog({
 
   useEffect(() => {
     if (open) {
-      setSubmitError(null);
       form.reset({
         description: expense?.description ?? '',
         amount: expense?.amount ?? '',

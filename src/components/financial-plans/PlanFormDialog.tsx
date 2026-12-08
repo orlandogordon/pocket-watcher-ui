@@ -37,6 +37,12 @@ interface PlanFormDialogProps {
 export function PlanFormDialog({ open, onOpenChange, plan }: PlanFormDialogProps) {
   const isEdit = !!plan;
   const [submitError, setSubmitError] = useState<string | null>(null);
+  // Reset local UI state each time the dialog opens.
+  const [prevOpen, setPrevOpen] = useState(open);
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    if (open) setSubmitError(null);
+  }
   const createPlan = useCreateFinancialPlan();
   const updatePlan = useUpdateFinancialPlan();
   const isPending = createPlan.isPending || updatePlan.isPending;
@@ -48,7 +54,6 @@ export function PlanFormDialog({ open, onOpenChange, plan }: PlanFormDialogProps
 
   useEffect(() => {
     if (open) {
-      setSubmitError(null);
       form.reset({ plan_name: plan?.plan_name ?? '' });
     }
   }, [open, plan, form]);

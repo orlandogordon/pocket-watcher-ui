@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import {
   Dialog,
@@ -55,9 +55,11 @@ export function SplitCategoryDialog({ open, onOpenChange, transaction }: Props) 
   const isBalanced = remaining === 0;
   const hasExistingSplits = (transaction?.split_allocations?.length ?? 0) > 0;
 
-  useEffect(() => {
-    if (!open || !transaction) return;
-    if (transaction.split_allocations?.length > 0) {
+  // Load rows from the transaction's splits whenever the dialog opens or the transaction changes.
+  const [synced, setSynced] = useState<{ open: boolean; transaction: typeof transaction } | null>(null);
+  if (!synced || synced.open !== open || synced.transaction !== transaction) {
+    setSynced({ open, transaction });
+    if (open && transaction && transaction.split_allocations?.length > 0) {
       setRows(
         transaction.split_allocations.map((a) => ({
           category_uuid: a.category_uuid,
@@ -65,10 +67,10 @@ export function SplitCategoryDialog({ open, onOpenChange, transaction }: Props) 
           amount: a.amount,
         }))
       );
-    } else {
+    } else if (open && transaction) {
       setRows([emptyRow(), emptyRow()]);
     }
-  }, [open, transaction]);
+  }
 
   function updateRow(index: number, patch: Partial<AllocationRow>) {
     setRows((prev) => prev.map((r, i) => (i === index ? { ...r, ...patch } : r)));
