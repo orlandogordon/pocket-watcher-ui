@@ -19,7 +19,6 @@ import {
   Moon,
   Monitor,
   LogOut,
-  Menu,
   MoreHorizontal,
 } from 'lucide-react';
 import { useTheme } from '@/hooks/useTheme';
@@ -31,7 +30,6 @@ import { DEMO_MODE } from '@/lib/demo';
 import { DemoBanner } from '@/components/layout/DemoBanner';
 import { PageFallback } from '@/components/layout/PageFallback';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
-import { DevVariantToggle, useDevVariants } from '@/lib/devVariants';
 
 const primaryNav = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -111,8 +109,8 @@ const themeOrder = ['system', 'light', 'dark'] as const;
 const themeIcon = { system: Monitor, light: Sun, dark: Moon } as const;
 const themeLabel = { system: 'System', light: 'Light', dark: 'Dark' } as const;
 
-/** Nav lists, theme switch and account footer: the desktop sidebar and the mobile drawer. */
-function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
+/** Nav lists, theme switch and account footer: the desktop sidebar and the mobile More sheet. */
+function SidebarBody({ onNavigate, exclude = [] }: { onNavigate?: () => void; exclude?: string[] }) {
   const { theme, setTheme } = useTheme();
   const { user, logout } = useAuth();
 
@@ -126,7 +124,7 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <>
       <nav className="flex flex-1 flex-col gap-1 overflow-y-auto p-3">
-        {primaryNav.map((item) => (
+        {primaryNav.filter((item) => !exclude.includes(item.to)).map((item) => (
           <NavItem key={item.to} {...item} onNavigate={onNavigate} />
         ))}
       </nav>
@@ -228,7 +226,6 @@ function BottomTabBar({ onMore }: { onMore: () => void }) {
 export function AppLayout() {
   const navigate = useNavigate();
   const { data: accounts, isSuccess } = useAccounts();
-  const { nav } = useDevVariants();
   const [menuOpen, setMenuOpen] = useState(false);
   const title = usePageTitle();
 
@@ -258,23 +255,7 @@ export function AppLayout() {
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Mobile top bar */}
         <header className="flex h-14 shrink-0 items-center gap-2 border-b bg-sidebar px-2 md:hidden">
-          {nav === 'drawer' ? (
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-10"
-              onClick={() => setMenuOpen(true)}
-              aria-label="Open navigation"
-            >
-              <Menu className="size-5" />
-            </Button>
-          ) : (
-            <span className="w-2" />
-          )}
-          <span className="truncate text-base font-semibold">{title}</span>
-          {nav === 'drawer' && (
-            <AttentionBadge className="ml-auto mr-2 w-auto" />
-          )}
+          <span className="truncate px-2 text-base font-semibold">{title}</span>
         </header>
         <main className="flex min-w-0 flex-1 flex-col overflow-y-auto">
           {DEMO_MODE && <DemoBanner />}
@@ -282,18 +263,17 @@ export function AppLayout() {
             <Outlet />
           </Suspense>
         </main>
-        {nav === 'tabs' && <BottomTabBar onMore={() => setMenuOpen(true)} />}
+        <BottomTabBar onMore={() => setMenuOpen(true)} />
       </div>
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-        <SheetContent side={nav === 'tabs' ? 'bottom' : 'left'}>
+        <SheetContent side="bottom">
           <div className="flex h-14 shrink-0 items-center border-b px-4">
             <SheetTitle className="text-sm font-semibold tracking-tight">Pocket Watcher</SheetTitle>
             <SheetDescription className="sr-only">Site navigation</SheetDescription>
           </div>
-          <SidebarBody onNavigate={closeMenu} />
+          <SidebarBody onNavigate={closeMenu} exclude={tabNav} />
         </SheetContent>
       </Sheet>
-      <DevVariantToggle />
     </div>
   );
 }

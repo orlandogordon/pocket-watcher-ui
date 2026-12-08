@@ -33,7 +33,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { useDevVariants } from '@/lib/devVariants';
 import type { TransactionFilters, TransactionResponse, TransactionType } from '@/types/transactions';
 
 const TRANSACTION_TYPES = [
@@ -80,12 +79,6 @@ const EMPTY_FILTERS: TransactionFilters = {
   date_to: undefined,
   description_search: undefined,
 };
-
-// Frozen key columns for the horizontal-scroll table on phones (PW-152 option A).
-const FROZEN_DATE =
-  'max-md:sticky max-md:left-0 max-md:z-10 max-md:w-24 max-md:min-w-24 max-md:bg-background';
-const FROZEN_DESC =
-  'max-md:sticky max-md:left-24 max-md:z-10 max-md:max-w-36 max-md:min-w-36 max-md:bg-background max-md:shadow-[inset_-1px_0_0_var(--border),6px_0_8px_-6px_rgb(0_0_0_/_0.5)]';
 
 function TransferFlag({
   flag,
@@ -201,7 +194,7 @@ function formatAmount(tx: TransactionResponse) {
     : formatCurrency(tx.amount);
 }
 
-/** Stacked card for one transaction on phones (PW-152 option B). */
+/** Stacked card for one transaction below the lg breakpoint, where the 12-column table won't fit. */
 function TransactionCard({
   tx,
   accountName,
@@ -279,9 +272,6 @@ export function TransactionsPage() {
   const [filters, setFilters] = useState<TransactionFilters>(EMPTY_FILTERS);
   const [pendingSearch, setPendingSearch] = useState('');
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const { table: tableVariant } = useDevVariants();
-  const cards = tableVariant === 'cards';
-  const frozen = tableVariant === 'scroll';
 
   const [formOpen, setFormOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<TransactionResponse | undefined>();
@@ -595,8 +585,7 @@ export function TransactionsPage() {
         <p className="text-sm text-muted-foreground">No transactions found.</p>
       ) : (
         <>
-        {cards && (
-          <div className="flex items-center gap-2 md:hidden">
+        <div className="flex items-center gap-2 lg:hidden">
             <span className="text-sm text-muted-foreground">Sort</span>
             <Select
               value={sortBy}
@@ -629,9 +618,7 @@ export function TransactionsPage() {
               {sortDesc ? 'Desc' : 'Asc'}
             </Button>
           </div>
-        )}
-        {cards && (
-          <ul className="flex flex-col gap-2 md:hidden">
+          <ul className="flex flex-col gap-2 lg:hidden">
             {transactions.map((tx) => (
               <TransactionCard
                 key={tx.id}
@@ -657,15 +644,14 @@ export function TransactionsPage() {
               />
             ))}
           </ul>
-        )}
-        <div className={`rounded-md border ${cards ? 'hidden md:block' : ''}`}>
+        <div className="hidden rounded-md border lg:block">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className={`cursor-pointer select-none ${frozen ? FROZEN_DATE : ''}`} onClick={() => toggleSort('transaction_date')}>
+                <TableHead className="cursor-pointer select-none" onClick={() => toggleSort('transaction_date')}>
                   Date<SortIcon active={sortBy === 'transaction_date'} desc={sortDesc} />
                 </TableHead>
-                <TableHead className={`cursor-pointer select-none ${frozen ? FROZEN_DESC : ''}`} onClick={() => toggleSort('description')}>
+                <TableHead className="cursor-pointer select-none" onClick={() => toggleSort('description')}>
                   Description<SortIcon active={sortBy === 'description'} desc={sortDesc} />
                 </TableHead>
                 <TableHead className="cursor-pointer select-none" onClick={() => toggleSort('merchant_name')}>
@@ -694,10 +680,10 @@ export function TransactionsPage() {
               {transactions.map((tx) => {
                 return (
                   <TableRow key={tx.id}>
-                    <TableCell className={`whitespace-nowrap text-sm ${frozen ? FROZEN_DATE : ''}`}>
+                    <TableCell className="whitespace-nowrap text-sm">
                       {formatDate(tx.transaction_date)}
                     </TableCell>
-                    <TableCell className={`max-w-[200px] truncate ${frozen ? FROZEN_DESC : ''}`} title={tx.description}>{tx.description}</TableCell>
+                    <TableCell className="max-w-[200px] truncate" title={tx.description}>{tx.description}</TableCell>
                     <TableCell className="text-sm text-muted-foreground" title={tx.merchant_name ?? undefined}>
                       {tx.merchant_name ?? '—'}
                     </TableCell>
