@@ -603,7 +603,7 @@ export function AdminPage() {
 
   return (
     <div className="p-4 space-y-4 sm:p-6 sm:space-y-6 max-w-7xl">
-      <h1 className="text-2xl font-bold tracking-tight">Admin</h1>
+      <h1 className="text-xl font-bold sm:text-2xl tracking-tight">Admin</h1>
       <Card>
         <CardHeader>
           <CardTitle>Create User</CardTitle>

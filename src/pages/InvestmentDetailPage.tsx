@@ -509,8 +509,8 @@ export function InvestmentDetailPage() {
                 <li key={tx.id} className="rounded-lg border bg-card p-3 text-sm">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="font-medium">
-                        {tx.symbol ?? '—'}
+                      <p className="font-medium break-words">
+                        {tx.symbol ?? tx.description ?? '—'}
                         {tx.api_symbol && tx.api_symbol !== tx.symbol && (
                           <span className="ml-1 text-xs font-normal text-muted-foreground">
                             {formatOptionSymbol(tx.api_symbol) ?? tx.api_symbol}
@@ -532,7 +532,7 @@ export function InvestmentDetailPage() {
                       )}
                     </div>
                   </div>
-                  {tx.description && (
+                  {tx.symbol && tx.description && (
                     <p className="mt-1 truncate text-xs text-muted-foreground">{tx.description}</p>
                   )}
                   <div className="mt-2 flex items-center justify-between gap-2">

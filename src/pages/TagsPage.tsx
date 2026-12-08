@@ -70,9 +70,9 @@ export function TagsPage() {
             <TableHeader>
               <TableRow>
                 <TableHead>Tag</TableHead>
-                <TableHead className="text-right">Transactions</TableHead>
-                <TableHead className="text-right">Total Amount</TableHead>
-                <TableHead className="w-[80px]" />
+                <TableHead className="text-right max-sm:hidden">Transactions</TableHead>
+                <TableHead className="text-right"><span className="sm:hidden">Total</span><span className="max-sm:hidden">Total Amount</span></TableHead>
+                <TableHead className="sm:w-[80px]" />
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -94,8 +94,11 @@ export function TagsPage() {
                           </span>
                         )}
                       </span>
+                      <p className="mt-0.5 text-xs text-muted-foreground sm:hidden">
+                        {stats?.transaction_count ?? 0} transactions
+                      </p>
                     </TableCell>
-                    <TableCell className="text-right tabular-nums text-sm">
+                    <TableCell className="text-right tabular-nums text-sm max-sm:hidden">
                       {stats?.transaction_count ?? 0}
                     </TableCell>
                     <TableCell className="text-right tabular-nums text-sm">
@@ -108,6 +111,7 @@ export function TagsPage() {
                             size="icon"
                             variant="ghost"
                             className="h-7 w-7"
+                            aria-label="Edit tag"
                             onClick={() => openEdit(tag)}
                           >
                             <Pencil className="h-3.5 w-3.5" />
@@ -116,6 +120,7 @@ export function TagsPage() {
                             size="icon"
                             variant="ghost"
                             className="h-7 w-7 text-destructive hover:text-destructive"
+                            aria-label="Delete tag"
                             onClick={() => setDeleteTarget(tag)}
                           >
                             <Trash2 className="h-3.5 w-3.5" />

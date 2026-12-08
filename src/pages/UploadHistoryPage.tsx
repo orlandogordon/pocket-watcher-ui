@@ -130,7 +130,7 @@ export function UploadHistoryPage() {
                 <TableHead className="w-10" />
                 <TableHead className="w-24 max-md:hidden">ID</TableHead>
                 <TableHead>Institution</TableHead>
-                <TableHead className="w-36">Status</TableHead>
+                <TableHead className="w-36 max-sm:hidden">Status</TableHead>
                 <TableHead className="w-44 max-md:hidden">Created</TableHead>
                 <TableHead className="w-44 max-md:hidden">Completed</TableHead>
                 <TableHead className="text-right md:w-32">Imported</TableHead>
@@ -160,8 +160,9 @@ export function UploadHistoryPage() {
                     <TableCell className="text-sm">
                       {institutionLabel(job.institution)}
                       <p className="text-xs text-muted-foreground md:hidden">{formatDateTime(job.created_at)}</p>
+                      <div className="mt-1 sm:hidden">{statusBadge(job.status)}</div>
                     </TableCell>
-                    <TableCell>{statusBadge(job.status)}</TableCell>
+                    <TableCell className="max-sm:hidden">{statusBadge(job.status)}</TableCell>
                     <TableCell className="text-sm text-muted-foreground max-md:hidden">
                       {formatDateTime(job.created_at)}
                     </TableCell>

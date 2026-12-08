@@ -72,10 +72,10 @@ export function DashboardPage() {
 
   return (
     <div className="p-4 space-y-4 sm:p-6 sm:space-y-6">
-      <h1 className="text-2xl font-bold">Dashboard</h1>
+      <h1 className="text-xl font-bold sm:text-2xl">Dashboard</h1>
 
       {/* Stats Row */}
-      <div className="grid gap-3 sm:grid-cols-3 sm:gap-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 max-sm:[&>:first-child]:col-span-2">
         <StatCard
           title="Net Worth"
           value={formatCurrency(stats?.net_worth ?? '0')}
@@ -221,10 +221,10 @@ export function DashboardPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b">
-                  <th className="pb-2 text-left font-medium text-muted-foreground w-20">Date</th>
+                  <th className="pb-2 text-left font-medium text-muted-foreground w-16 sm:w-20">Date</th>
                   <th className="pb-2 text-left font-medium text-muted-foreground">Description</th>
-                  <th className="pb-2 text-left font-medium text-muted-foreground w-28">Type</th>
-                  <th className="pb-2 text-right font-medium text-muted-foreground w-28">Amount</th>
+                  <th className="pb-2 text-left font-medium text-muted-foreground w-28 max-sm:hidden">Type</th>
+                  <th className="pb-2 text-right font-medium text-muted-foreground w-24 sm:w-28">Amount</th>
                 </tr>
               </thead>
               <tbody>
@@ -238,7 +238,7 @@ export function DashboardPage() {
                         {txn.merchant_name ?? txn.description}
                       </span>
                     </td>
-                    <td className="py-2">
+                    <td className="py-2 max-sm:hidden">
                       <Badge variant="outline" className="text-xs">
                         {formatTypeLabel(txn.transaction_type)}
                       </Badge>
