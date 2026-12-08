@@ -308,13 +308,13 @@ export function TemplateFormDialog({ open, onOpenChange, template }: TemplateFor
 
                   return (
                     <div key={field.id} className="space-y-1">
-                      <div className="flex items-start gap-2">
+                      <div className="flex flex-wrap items-start gap-2 max-sm:rounded-md max-sm:border max-sm:p-2 sm:flex-nowrap">
                         {/* Category select */}
                         <FormField
                           control={form.control}
                           name={`categories.${index}.category_uuid`}
                           render={({ field: f }) => (
-                            <FormItem className="flex-1">
+                            <FormItem className="flex-1 max-sm:basis-full">
                               <Select
                                 onValueChange={(val) => {
                                   f.onChange(val);
@@ -347,7 +347,7 @@ export function TemplateFormDialog({ open, onOpenChange, template }: TemplateFor
                             control={form.control}
                             name={`categories.${index}.subcategory_uuid`}
                             render={({ field: f }) => (
-                              <FormItem className="flex-1">
+                              <FormItem className="flex-1 max-sm:basis-full">
                                 <Select
                                   onValueChange={(val) => f.onChange(val === '__none__' ? '' : val)}
                                   value={f.value || '__none__'}
@@ -387,9 +387,9 @@ export function TemplateFormDialog({ open, onOpenChange, template }: TemplateFor
                           control={form.control}
                           name={`categories.${index}.allocated_amount`}
                           render={({ field: f }) => (
-                            <FormItem className="w-28">
+                            <FormItem className="w-28 max-sm:flex-1">
                               <FormControl>
-                                <Input placeholder="0.00" {...f} />
+                                <Input placeholder="0.00" inputMode="decimal" {...f} />
                               </FormControl>
                               <FormMessage />
                             </FormItem>
