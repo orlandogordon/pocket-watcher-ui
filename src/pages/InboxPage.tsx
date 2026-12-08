@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
+import { useIsWide } from '@/hooks/useMediaQuery';
 import { formatCurrency, formatDate } from '@/lib/format';
 import { useAttentionAction, useAttentionItems } from '@/hooks/useDataHealth';
 import { useBulkUpdateTransactions, useTransaction } from '@/hooks/useTransactions';
@@ -99,7 +100,7 @@ function BulkBar({
   onClear: () => void;
 }) {
   return (
-    <div className="flex items-center justify-between gap-3 rounded-md border bg-amber-50/60 px-3 py-2">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border bg-amber-50/60 px-3 py-2">
       <p className="text-sm">
         <span className="font-medium">{count}</span> selected
       </p>
@@ -117,6 +118,7 @@ function BulkBar({
 }
 
 const ROW_HEIGHT = 56;
+const CARD_ESTIMATE = 132;
 
 export function InboxPage() {
   const navigate = useNavigate();
@@ -223,20 +225,67 @@ export function InboxPage() {
     if (!open) setEditTxId(null);
   }
 
+  const wide = useIsWide();
   const parentRef = useRef<HTMLDivElement>(null);
   const rowVirtualizer = useVirtualizer({
     count: filtered.length,
     getScrollElement: () => parentRef.current,
-    estimateSize: () => ROW_HEIGHT,
+    estimateSize: () => (wide ? ROW_HEIGHT : CARD_ESTIMATE),
     overscan: 10,
   });
+
+  // Phones and tablets get variable-height cards; re-measure when crossing the breakpoint.
+  useEffect(() => {
+    rowVirtualizer.measure();
+  }, [wide, rowVirtualizer]);
+
+  function renderActions(item: AttentionItem) {
+    return (
+      <>
+      {item.actions.length > 0 ? (
+        item.actions.map((action, idx) => (
+          <ActionButton key={`${item.id}-act-${idx}`} item={item} action={action} />
+        ))
+      ) : (
+        <span className="text-[10px] text-muted-foreground italic">no action</span>
+      )}
+      {(item.subject.type === 'transaction' ||
+        item.subject.type === 'transfer_pair') && (
+        <Button
+          size="icon"
+          variant="ghost"
+          className="h-7 w-7 text-muted-foreground"
+          title="Open transaction"
+          onClick={() => openRecord(item)}
+        >
+          {editTxId === item.subject.primary_uuid && !formOpen ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          ) : (
+            <Pencil className="h-3.5 w-3.5" />
+          )}
+        </Button>
+      )}
+      {item.subject.type === 'snapshot' && (
+        <Button
+          size="icon"
+          variant="ghost"
+          className="h-7 w-7 text-muted-foreground"
+          title="View on net-worth chart"
+          onClick={() => openRecord(item)}
+        >
+          <ArrowRight className="h-3.5 w-3.5" />
+        </Button>
+      )}
+      </>
+    );
+  }
 
   const allSelected = bulkEligible && filtered.length > 0 && selected.size === filtered.length;
   const someSelected = bulkEligible && selected.size > 0 && !allSelected;
 
   return (
-    <div className="flex h-full flex-col gap-4 p-4 sm:p-6">
-      <div className="flex items-center justify-between">
+    <div className="flex min-h-full shrink-0 flex-col gap-4 p-4 sm:p-6 lg:h-full lg:shrink">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Inbox className="h-5 w-5 text-muted-foreground" />
           <h1 className="text-xl font-semibold">Attention inbox</h1>
@@ -246,8 +295,8 @@ export function InboxPage() {
         </p>
       </div>
 
-      <Tabs value={tab} onValueChange={(v) => setTab(v as TabValue)}>
-        <TabsList>
+      <Tabs value={tab} onValueChange={(v) => setTab(v as TabValue)} className="min-w-0">
+        <TabsList className="max-w-full justify-start overflow-x-auto">
           <TabsTrigger value="all">All ({data?.length ?? 0})</TabsTrigger>
           <TabsTrigger value="needs_review">
             Needs review ({counts.needs_review})
@@ -305,6 +354,107 @@ export function InboxPage() {
           <div className="text-center text-sm text-muted-foreground">
             <Inbox className="h-10 w-10 mx-auto mb-2 opacity-30" />
             <p>Nothing in this view.</p>
+          </div>
+        </div>
+      ) : !wide ? (
+        <div className="flex h-[70dvh] flex-col">
+          {bulkEligible && (
+            <label className="flex min-h-11 items-center gap-3 px-3 text-sm text-muted-foreground">
+              <Checkbox
+                checked={allSelected ? true : someSelected ? 'indeterminate' : false}
+                onCheckedChange={toggleSelectAll}
+                aria-label="Select all"
+              />
+              Select all ({filtered.length})
+            </label>
+          )}
+          <div ref={parentRef} className="flex-1 overflow-y-auto">
+            <div
+              style={{
+                height: `${rowVirtualizer.getTotalSize()}px`,
+                position: 'relative',
+                width: '100%',
+              }}
+            >
+              {rowVirtualizer.getVirtualItems().map((vr) => {
+                const item = filtered[vr.index];
+                const isSelected = selected.has(item.id);
+                const date = getDate(item);
+                const amount = getAmount(item);
+                const typeLabel = getTypeLabel(item);
+                const merchant = getMerchant(item);
+                const acctName = getAccountName(item);
+                const category = getCategory(item);
+                const comments = getComments(item);
+                return (
+                  <div
+                    key={item.id}
+                    data-index={vr.index}
+                    ref={rowVirtualizer.measureElement}
+                    className="absolute top-0 left-0 w-full pb-2"
+                    style={{ transform: `translateY(${vr.start}px)` }}
+                  >
+                    <div
+                      className={cn(
+                        'flex gap-3 rounded-lg border bg-card p-3 text-sm',
+                        isSelected && 'bg-amber-50/40',
+                      )}
+                    >
+                      {bulkEligible && (
+                        <Checkbox
+                          checked={isSelected}
+                          onCheckedChange={() => toggleSelected(item.id)}
+                          aria-label={`Select ${item.id}`}
+                          className="mt-0.5"
+                        />
+                      )}
+                      <div className="min-w-0 flex-1 space-y-1.5">
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="min-w-0 font-medium break-words">
+                            {merchant ?? getDescription(item)}
+                          </p>
+                          <p className="shrink-0 font-semibold tabular-nums">
+                            {amount ? formatCurrency(amount) : ''}
+                          </p>
+                        </div>
+                        {merchant && (
+                          <p className="truncate text-xs text-muted-foreground">
+                            {getDescription(item)}
+                          </p>
+                        )}
+                        <p className="text-xs text-muted-foreground">
+                          {[date ? formatDate(date) : null, acctName, category]
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </p>
+                        {comments && (
+                          <p className="line-clamp-2 text-xs italic text-muted-foreground">{comments}</p>
+                        )}
+                        <div className="flex flex-wrap items-center gap-1">
+                          <Badge variant="outline" className={cn('text-[10px]', SEVERITY_BADGE[item.severity])}>
+                            {SEVERITY_LABEL[item.severity]}
+                          </Badge>
+                          {tab === 'all' && (
+                            <Badge variant="secondary" className="text-[10px]">
+                              {KIND_LABEL[item.kind]}
+                            </Badge>
+                          )}
+                          {typeLabel && (
+                            <Badge variant="secondary" className="text-[10px]">
+                              {typeLabel}
+                            </Badge>
+                          )}
+                          {item.confidence && <ConfidenceChip confidence={item.confidence} />}
+                        </div>
+                        <div className="flex flex-wrap items-center justify-end gap-1.5 pt-1">
+                          {renderActions(item)}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       ) : (
@@ -444,40 +594,7 @@ export function InboxPage() {
                       </div>
                     )}
                     <div className="w-[200px] flex items-center justify-end gap-1.5 pr-1">
-                      {item.actions.length > 0 ? (
-                        item.actions.map((action, idx) => (
-                          <ActionButton key={`${item.id}-act-${idx}`} item={item} action={action} />
-                        ))
-                      ) : (
-                        <span className="text-[10px] text-muted-foreground italic">no action</span>
-                      )}
-                      {(item.subject.type === 'transaction' ||
-                        item.subject.type === 'transfer_pair') && (
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          className="h-7 w-7 text-muted-foreground"
-                          title="Open transaction"
-                          onClick={() => openRecord(item)}
-                        >
-                          {editTxId === item.subject.primary_uuid && !formOpen ? (
-                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                          ) : (
-                            <Pencil className="h-3.5 w-3.5" />
-                          )}
-                        </Button>
-                      )}
-                      {item.subject.type === 'snapshot' && (
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          className="h-7 w-7 text-muted-foreground"
-                          title="View on net-worth chart"
-                          onClick={() => openRecord(item)}
-                        >
-                          <ArrowRight className="h-3.5 w-3.5" />
-                        </Button>
-                      )}
+                      {renderActions(item)}
                     </div>
                   </div>
                 );

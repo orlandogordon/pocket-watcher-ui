@@ -162,7 +162,7 @@ export function BulkEditPanel({
                 setSubcategoryUuid('');
               }}
             >
-              <SelectTrigger className="h-9">
+              <SelectTrigger className="h-9 max-lg:w-full">
                 <SelectValue placeholder="None" />
               </SelectTrigger>
               <SelectContent>
@@ -179,7 +179,7 @@ export function BulkEditPanel({
               onValueChange={(v) => setSubcategoryUuid(v === '_none_' ? '' : v)}
               disabled={!categoryUuid || subcategories.length === 0}
             >
-              <SelectTrigger className="h-9">
+              <SelectTrigger className="h-9 max-lg:w-full">
                 <SelectValue placeholder="Subcategory" />
               </SelectTrigger>
               <SelectContent>
@@ -196,7 +196,7 @@ export function BulkEditPanel({
 
         <FieldToggle label="Type" enabled={enableType} onToggle={setEnableType}>
           <Select value={transactionType} onValueChange={setTransactionType}>
-            <SelectTrigger className="h-9">
+            <SelectTrigger className="h-9 max-lg:w-full">
               <SelectValue placeholder="Select type" />
             </SelectTrigger>
             <SelectContent>
@@ -265,7 +265,7 @@ export function BulkEditPanel({
       )}
       {error && <p className="text-sm text-destructive">{error}</p>}
 
-      <div className="flex items-center justify-end gap-2">
+      <div className="flex flex-wrap items-center justify-end gap-2">
         <Button
           variant="outline"
           size="sm"

@@ -1,4 +1,5 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
+import { useIsWide } from '@/hooks/useMediaQuery';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { Loader2, Pencil } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -15,6 +16,7 @@ import {
 } from './inboxItem';
 
 const ROW_HEIGHT = 44;
+const NARROW_ROW_HEIGHT = 64;
 
 interface GroupTransactionsTableProps {
   items: AttentionItem[];
@@ -33,19 +35,26 @@ export function GroupTransactionsTable({
   onEdit,
   editingUuid,
 }: GroupTransactionsTableProps) {
+  // Below lg, account and category fold under the description in a two-line row.
+  const wide = useIsWide();
+  const rowHeight = wide ? ROW_HEIGHT : NARROW_ROW_HEIGHT;
   const parentRef = useRef<HTMLDivElement>(null);
   const rowVirtualizer = useVirtualizer({
     count: items.length,
     getScrollElement: () => parentRef.current,
-    estimateSize: () => ROW_HEIGHT,
+    estimateSize: () => rowHeight,
     overscan: 10,
   });
+
+  useEffect(() => {
+    rowVirtualizer.measure();
+  }, [rowHeight, rowVirtualizer]);
 
   const allSelected = items.length > 0 && selectedIds.size === items.length;
   const someSelected = selectedIds.size > 0 && !allSelected;
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col rounded-md border bg-background">
+    <div className="flex h-[55dvh] shrink-0 flex-col rounded-md border bg-background lg:h-auto lg:min-h-0 lg:flex-1 lg:shrink">
       <div className="flex items-center gap-3 border-b bg-muted/40 px-3 py-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
         <div className="flex w-6 items-center">
           <Checkbox
@@ -54,10 +63,10 @@ export function GroupTransactionsTable({
             aria-label="Select all in group"
           />
         </div>
-        <div className="w-24">Date</div>
-        <div className="min-w-[160px] flex-1">Description</div>
-        <div className="w-32">Account</div>
-        <div className="w-40">Category</div>
+        <div className="hidden w-24 lg:block">Date</div>
+        <div className="min-w-0 flex-1 lg:min-w-[160px]">Description</div>
+        <div className="hidden w-32 lg:block">Account</div>
+        <div className="hidden w-40 lg:block">Category</div>
         <div className="w-24 text-right">Amount</div>
         <div className="w-8" />
       </div>
@@ -92,7 +101,7 @@ export function GroupTransactionsTable({
                   top: 0,
                   left: 0,
                   width: '100%',
-                  height: `${ROW_HEIGHT}px`,
+                  height: `${rowHeight}px`,
                   transform: `translateY(${vr.start}px)`,
                 }}
               >
@@ -103,20 +112,27 @@ export function GroupTransactionsTable({
                     aria-label={`Select ${desc}`}
                   />
                 </div>
-                <div className="w-24 whitespace-nowrap text-xs text-muted-foreground">
+                <div className="hidden w-24 whitespace-nowrap text-xs text-muted-foreground lg:block">
                   {date ? formatDate(date) : '—'}
                 </div>
-                <div className="min-w-[160px] flex-1 truncate" title={desc}>
-                  {desc}
+                <div className="min-w-0 flex-1 lg:min-w-[160px]">
+                  <p className="truncate" title={desc}>
+                    {desc}
+                  </p>
+                  {!wide && (
+                    <p className="truncate text-xs text-muted-foreground">
+                      {[date ? formatDate(date) : null, acct, category].filter(Boolean).join(' · ')}
+                    </p>
+                  )}
                 </div>
                 <div
-                  className="w-32 truncate text-xs text-muted-foreground"
+                  className="hidden w-32 truncate text-xs text-muted-foreground lg:block"
                   title={acct ?? undefined}
                 >
                   {acct ?? '—'}
                 </div>
                 <div
-                  className="w-40 truncate text-xs text-muted-foreground"
+                  className="hidden w-40 truncate text-xs text-muted-foreground lg:block"
                   title={category ?? undefined}
                 >
                   {category ?? '—'}
