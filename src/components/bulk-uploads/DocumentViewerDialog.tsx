@@ -60,7 +60,7 @@ export function DocumentViewerDialog({
 
   return (
     <Dialog open={!!doc} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl">
+      <DialogContent className="sm:max-w-4xl">
         <DialogHeader>
           <DialogTitle className="flex items-center justify-between gap-4 pr-6">
             <span className="truncate">{doc?.filename}</span>

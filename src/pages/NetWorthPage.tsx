@@ -119,7 +119,7 @@ export function NetWorthPage() {
     v >= 1000 || v <= -1000 ? `$${(v / 1000).toFixed(0)}k` : `$${v}`;
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-4 space-y-4 sm:p-6 sm:space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">Net Worth</h1>
@@ -138,7 +138,7 @@ export function NetWorthPage() {
       </div>
 
       {/* Stats Row */}
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid gap-3 sm:grid-cols-3 sm:gap-4">
         <StatCard
           title="Net Worth"
           value={formatCurrency(stats?.net_worth ?? '0')}
@@ -228,7 +228,7 @@ export function NetWorthPage() {
       {accounts && accounts.length > 0 && (
         <>
           <h2 className="text-lg font-semibold">Account History</h2>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid gap-4 md:grid-cols-2">
             {accounts.map((account) => (
               <AccountHistoryCard
                 key={account.id}

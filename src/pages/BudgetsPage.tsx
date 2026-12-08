@@ -139,7 +139,7 @@ export function BudgetsPage() {
   const pickerYears = Array.from({ length: 6 }, (_, i) => now.getFullYear() - 5 + i);
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-4 space-y-4 sm:p-6 sm:space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">Budget</h1>
@@ -251,7 +251,7 @@ export function BudgetsPage() {
         const totalRemaining = totalAllocated - totalSpent;
         const pctUsed = totalAllocated > 0 ? (totalSpent / totalAllocated) * 100 : 0;
         return (
-          <div className="grid grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             <StatCard title="Total Allocated" value={formatCurrency(String(totalAllocated))} />
             <StatCard
               title="Total Spent"

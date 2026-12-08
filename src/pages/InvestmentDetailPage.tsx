@@ -198,7 +198,7 @@ export function InvestmentDetailPage() {
   if (!accountUuid) return null;
 
   return (
-    <div className="flex flex-col gap-6 p-6">
+    <div className="flex flex-col gap-4 p-4 sm:gap-6 sm:p-6">
       {/* Header */}
       <div className="space-y-1">
         <Link

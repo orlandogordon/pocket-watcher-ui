@@ -173,7 +173,7 @@ export function DebtPage() {
 
   if (isLoading) {
     return (
-      <div className="p-6">
+      <div className="p-4 sm:p-6">
         <p className="text-sm text-muted-foreground">Loading accounts...</p>
       </div>
     );
@@ -181,7 +181,7 @@ export function DebtPage() {
 
   if (isError) {
     return (
-      <div className="p-6">
+      <div className="p-4 sm:p-6">
         <p className="text-sm text-destructive">
           Failed to load accounts. Make sure the API is running at{' '}
           <code className="font-mono">http://localhost:8000</code>.
@@ -191,7 +191,7 @@ export function DebtPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6 p-6">
+    <div className="flex flex-col gap-4 p-4 sm:gap-6 sm:p-6">
       {/* Header */}
       <div>
         <h1 className="text-xl font-semibold">Debt Overview</h1>

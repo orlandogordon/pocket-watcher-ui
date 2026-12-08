@@ -178,7 +178,7 @@ export function AnalyticsPage() {
   }, []);
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-4 space-y-4 sm:p-6 sm:space-y-6">
       {/* Header + Controls */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-2xl font-bold">Analytics</h1>
@@ -212,7 +212,7 @@ export function AnalyticsPage() {
       {data && (
         <>
           {/* Summary Cards */}
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid gap-3 sm:grid-cols-3 sm:gap-4">
             <StatCard
               title="Avg Monthly Income"
               value={formatCurrency(data.totals.avg_monthly_income)}

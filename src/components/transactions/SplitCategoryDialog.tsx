@@ -120,7 +120,7 @@ export function SplitCategoryDialog({ open, onOpenChange, transaction }: Props) 
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl" aria-describedby={undefined}>
+      <DialogContent className="sm:max-w-2xl" aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle>Split Categories</DialogTitle>
           {transaction && (

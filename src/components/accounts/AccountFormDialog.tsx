@@ -149,7 +149,7 @@ const payload: AccountCreate = {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg" aria-describedby={undefined}>
+      <DialogContent className="sm:max-w-lg" aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle>{isEdit ? 'Edit Account' : 'Add Account'}</DialogTitle>
         </DialogHeader>

@@ -92,7 +92,7 @@ export function UploadHistoryPage() {
   }
 
   return (
-    <div className="p-6 space-y-4">
+    <div className="p-4 sm:p-6 space-y-4">
       <div className="flex items-center justify-between">
         <div>
           <div className="text-xs text-muted-foreground mb-1">

@@ -115,7 +115,7 @@ export function BatchProgress({
       </div>
 
       {terminal && (
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <Summary label="Created" value={batch.created} />
           <Summary label="Skipped" value={batch.skipped} />
           <Summary label="Needs review" value={batch.needs_review} />

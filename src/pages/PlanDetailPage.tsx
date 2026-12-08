@@ -246,7 +246,7 @@ export function PlanDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="p-6">
+      <div className="p-4 sm:p-6">
         <p className="text-sm text-muted-foreground">Loading plan...</p>
       </div>
     );
@@ -254,7 +254,7 @@ export function PlanDetailPage() {
 
   if (isError || !plan) {
     return (
-      <div className="p-6 space-y-2">
+      <div className="p-4 sm:p-6 space-y-2">
         <p className="text-sm text-destructive">Failed to load plan. Make sure the API is running.</p>
         <Link
           to="/plans"
@@ -275,7 +275,7 @@ export function PlanDetailPage() {
   });
 
   return (
-    <div className="flex flex-col gap-6 p-6">
+    <div className="flex flex-col gap-4 p-4 sm:gap-6 sm:p-6">
       {/* Header */}
       <div className="space-y-1">
         <Link

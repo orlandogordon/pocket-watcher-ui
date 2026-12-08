@@ -71,11 +71,11 @@ export function DashboardPage() {
   );
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-4 space-y-4 sm:p-6 sm:space-y-6">
       <h1 className="text-2xl font-bold">Dashboard</h1>
 
       {/* Stats Row */}
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid gap-3 sm:grid-cols-3 sm:gap-4">
         <StatCard
           title="Net Worth"
           value={formatCurrency(stats?.net_worth ?? '0')}
@@ -94,9 +94,9 @@ export function DashboardPage() {
       </div>
 
       {/* Chart + Budget Row */}
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid gap-4 lg:grid-cols-3">
         {/* Net Worth Chart */}
-        <Card className="col-span-2">
+        <Card className="min-w-0 lg:col-span-2">
           <CardHeader>
             <CardTitle>Net Worth — Last 30 Days</CardTitle>
           </CardHeader>

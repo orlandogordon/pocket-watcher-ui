@@ -232,7 +232,7 @@ export function TemplateFormDialog({ open, onOpenChange, template }: TemplateFor
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto" aria-describedby={undefined}>
+      <DialogContent className="sm:max-w-lg" aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle>{isEdit ? 'Edit Template' : 'New Template'}</DialogTitle>
         </DialogHeader>

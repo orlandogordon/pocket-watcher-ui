@@ -152,7 +152,7 @@ export function BulkEditPanel({
         </span>
       </div>
 
-      <div className="grid grid-cols-2 gap-x-4 gap-y-3">
+      <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
         <FieldToggle label="Category" enabled={enableCategory} onToggle={setEnableCategory}>
           <div className="space-y-2">
             <Select

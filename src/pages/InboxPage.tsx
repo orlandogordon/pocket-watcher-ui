@@ -235,7 +235,7 @@ export function InboxPage() {
   const someSelected = bulkEligible && selected.size > 0 && !allSelected;
 
   return (
-    <div className="flex h-full flex-col gap-4 p-6">
+    <div className="flex h-full flex-col gap-4 p-4 sm:p-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Inbox className="h-5 w-5 text-muted-foreground" />

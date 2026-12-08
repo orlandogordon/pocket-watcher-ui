@@ -122,3 +122,55 @@
     @apply bg-background text-foreground;
     }
 }
+/*
+ * Touch ergonomics (PW-152).
+ * On coarse pointers, every interactive primitive gets an invisible hit area of at
+ * least 44px (2.75rem) centred on it, so compact desktop-density controls stay
+ * tappable without changing the visual layout. On phone-width screens, form
+ * controls and default-size buttons also grow to 44px for comfortable input.
+ */
+@media (pointer: coarse) {
+  :is(
+      [data-slot='button'],
+      [data-slot='checkbox'],
+      [data-slot='select-trigger'],
+      [data-slot='dropdown-menu-trigger'],
+      [data-slot='popover-trigger'],
+      [data-slot='dialog-close'],
+      [data-slot='tabs-trigger'],
+      [data-touch-target]
+    ):not(.absolute, .fixed, .sticky) {
+    position: relative;
+  }
+  :is(
+      [data-slot='button'],
+      [data-slot='checkbox'],
+      [data-slot='select-trigger'],
+      [data-slot='dropdown-menu-trigger'],
+      [data-slot='popover-trigger'],
+      [data-slot='dialog-close'],
+      [data-slot='tabs-trigger'],
+      [data-touch-target]
+    )::after {
+    content: '';
+    position: absolute;
+    top: min(0px, calc((100% - 2.75rem) / 2));
+    bottom: min(0px, calc((100% - 2.75rem) / 2));
+    left: min(0px, calc((100% - 2.75rem) / 2));
+    right: min(0px, calc((100% - 2.75rem) / 2));
+  }
+}
+
+@media (max-width: 639.98px) {
+  [data-slot='input'],
+  [data-slot='textarea'],
+  [data-slot='select-trigger'],
+  [data-slot='button']:is([data-size='default'], [data-size='lg']) {
+    min-height: 2.75rem;
+  }
+  /* iOS zooms into focused fields under 16px; keep them at 16px on phones. */
+  [data-slot='textarea'],
+  select {
+    font-size: 1rem;
+  }
+}

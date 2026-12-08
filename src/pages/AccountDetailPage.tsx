@@ -22,11 +22,11 @@ export function AccountDetailPage() {
   const account = accounts?.find((a) => a.id === id);
 
   if (isLoading) {
-    return <p className="p-6 text-sm text-muted-foreground">Loading…</p>;
+    return <p className="p-4 sm:p-6 text-sm text-muted-foreground">Loading…</p>;
   }
   if (!account) {
     return (
-      <div className="p-6">
+      <div className="p-4 sm:p-6">
         <p className="text-sm text-muted-foreground">Account not found.</p>
         <Button variant="link" asChild className="px-0">
           <Link to="/accounts">Back to accounts</Link>
@@ -41,7 +41,7 @@ export function AccountDetailPage() {
   const isNegative = balance < 0 || (isLiability && balance > 0);
 
   return (
-    <div className="flex flex-col gap-6 p-6">
+    <div className="flex flex-col gap-4 p-4 sm:gap-6 sm:p-6">
       <div>
         <Button variant="ghost" size="sm" asChild className="mb-2 -ml-2">
           <Link to="/accounts">
