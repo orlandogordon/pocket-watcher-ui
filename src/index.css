@@ -161,6 +161,15 @@
   }
 }
 
+@media (pointer: coarse) {
+  [data-slot='dropdown-menu-item'],
+  [data-slot='dropdown-menu-checkbox-item'],
+  [data-slot='dropdown-menu-radio-item'],
+  [data-slot='select-item'] {
+    min-height: 2.75rem;
+  }
+}
+
 @media (max-width: 639.98px) {
   [data-slot='input'],
   [data-slot='textarea'],

@@ -254,7 +254,7 @@ export function BatchProgress({
 function Summary({ label, value }: { label: string; value: number }) {
   return (
     <div className="rounded-md border p-3 text-center">
-      <p className="text-2xl font-bold tabular-nums">{value}</p>
+      <p className="text-xl font-bold sm:text-2xl tabular-nums">{value}</p>
       <p className="text-xs text-muted-foreground">{label}</p>
     </div>
   );

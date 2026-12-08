@@ -34,7 +34,7 @@ function StatCard({
         <Icon className="h-4 w-4 text-muted-foreground" />
       </CardHeader>
       <CardContent>
-        <p className="text-2xl font-bold tabular-nums">{value}</p>
+        <p className="text-xl font-bold sm:text-2xl tabular-nums">{value}</p>
       </CardContent>
     </Card>
   );

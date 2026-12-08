@@ -38,7 +38,7 @@ function StatCard({
         <CardTitle className="text-sm font-medium text-muted-foreground">{title}</CardTitle>
       </CardHeader>
       <CardContent>
-        <p className={`text-2xl font-bold ${valueClass}`}>{value}</p>
+        <p className={`text-xl font-bold sm:text-2xl ${valueClass}`}>{value}</p>
       </CardContent>
     </Card>
   );

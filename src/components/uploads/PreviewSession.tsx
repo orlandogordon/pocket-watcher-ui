@@ -220,19 +220,19 @@ export function PreviewSession({ sessionId, onCancel, onConfirmed }: PreviewSess
         <Card>
           <CardContent className="pt-4 pb-4">
             <p className="text-xs text-muted-foreground">Total Parsed</p>
-            <p className="text-2xl font-semibold">{summary.total_parsed}</p>
+            <p className="text-xl font-semibold sm:text-2xl">{summary.total_parsed}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="pt-4 pb-4">
             <p className="text-xs text-muted-foreground">Ready to Import</p>
-            <p className="text-2xl font-semibold text-green-600">{summary.ready_to_import}</p>
+            <p className="text-xl font-semibold sm:text-2xl text-green-600">{summary.ready_to_import}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="pt-4 pb-4">
             <p className="text-xs text-muted-foreground">Rejected</p>
-            <p className="text-2xl font-semibold text-muted-foreground">{summary.rejected}</p>
+            <p className="text-xl font-semibold sm:text-2xl text-muted-foreground">{summary.rejected}</p>
           </CardContent>
         </Card>
       </div>

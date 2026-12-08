@@ -97,7 +97,7 @@ function StatCard({
         <Icon className="h-4 w-4 text-muted-foreground" />
       </CardHeader>
       <CardContent>
-        <p className={cn('text-2xl font-bold tabular-nums', valueClass)}>{value}</p>
+        <p className={cn('text-xl font-bold sm:text-2xl tabular-nums', valueClass)}>{value}</p>
       </CardContent>
     </Card>
   );

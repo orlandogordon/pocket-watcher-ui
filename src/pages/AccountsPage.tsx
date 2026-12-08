@@ -54,7 +54,7 @@ export function AccountsPage() {
             <CardTitle className="text-sm font-medium text-muted-foreground">Net Worth</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className={`text-2xl font-bold ${stats ? (parseFloat(stats.net_worth) >= 0 ? 'text-green-600' : 'text-red-500') : ''}`}>
+            <p className={`text-xl font-bold sm:text-2xl ${stats ? (parseFloat(stats.net_worth) >= 0 ? 'text-green-600' : 'text-red-500') : ''}`}>
               {stats ? formatCurrency(stats.net_worth) : '—'}
             </p>
           </CardContent>
@@ -64,7 +64,7 @@ export function AccountsPage() {
             <CardTitle className="text-sm font-medium text-muted-foreground">Total Assets</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold text-green-600">
+            <p className="text-xl font-bold sm:text-2xl text-green-600">
               {stats ? formatCurrency(stats.total_assets) : '—'}
             </p>
           </CardContent>
@@ -74,7 +74,7 @@ export function AccountsPage() {
             <CardTitle className="text-sm font-medium text-muted-foreground">Total Liabilities</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold text-red-500">
+            <p className="text-xl font-bold sm:text-2xl text-red-500">
               {stats ? formatCurrency(stats.total_liabilities) : '—'}
             </p>
           </CardContent>

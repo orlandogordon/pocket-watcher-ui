@@ -43,7 +43,7 @@ function StatCard({
         <CardTitle className="text-sm font-medium text-muted-foreground">{title}</CardTitle>
       </CardHeader>
       <CardContent>
-        <p className={cn('text-2xl font-bold', valueClass)}>{value}</p>
+        <p className={cn('text-xl font-bold sm:text-2xl', valueClass)}>{value}</p>
         {subtitle && <p className="text-xs text-muted-foreground mt-1">{subtitle}</p>}
       </CardContent>
     </Card>
