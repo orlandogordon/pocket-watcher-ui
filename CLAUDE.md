@@ -25,9 +25,15 @@ Tasks, epics and design notes live outside this repo, in the project-docs Obsidi
 
 - **Commit messages:** no `Co-Authored-By` trailer or any other Claude/AI attribution, even
   when default tooling suggests one.
-- **Main vs. branch:** a change expected to fit in one commit goes straight to `main`; a feature
-  expected to span several commits gets a branch and a PR.
-- **Don't push unless asked.**
+- **Branches (maintainer decision 2026-12-08, same practice as Sharp Shooter).** Small fixes and
+  docs may be committed straight to `main`. Features and multi-commit work go on a branch named
+  `pw-N-short-slug` (N = the PW ticket number). Incomplete branch work may be pushed to share it
+  between machines.
+- **Merge, no PR.** This is a single-maintainer repo: never open a pull request. When the branch
+  is done: run `npm run build` and `npm run lint`, review `git diff main...<branch>`, then
+  `git switch main && git pull --ff-only && git merge --no-ff <branch>`. Merge only when the
+  maintainer asks.
+- **Don't push `main` unless asked.**
 - **Inline comments are one line.** Longer explanation belongs in the file header or a
   JSDoc/docstring.
 - **Before committing:** `npm run build` and `npm run lint` must pass.
