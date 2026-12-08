@@ -72,7 +72,7 @@ export function UploadForm({ onPreviewReady }: UploadFormProps) {
   return (
     <div className="max-w-md mx-auto">
       <div className="mb-6">
-        <h1 className="text-2xl font-semibold">Upload Statement</h1>
+        <h1 className="text-xl font-semibold sm:text-2xl">Upload Statement</h1>
         <p className="text-sm text-muted-foreground mt-1">
           Import transactions from a bank or brokerage statement (PDF or CSV).
         </p>
@@ -142,7 +142,7 @@ export function UploadForm({ onPreviewReady }: UploadFormProps) {
               ref={fileRef}
               type="file"
               accept=".csv,.pdf"
-              className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm file:border-0 file:bg-transparent file:text-sm file:font-medium cursor-pointer"
+              className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm max-sm:h-11 max-sm:py-2.5 file:border-0 file:bg-transparent file:text-sm file:font-medium cursor-pointer"
               onChange={() => setFileError(null)}
             />
             {fileError && <p className="text-sm text-destructive">{fileError}</p>}

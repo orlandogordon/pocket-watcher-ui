@@ -54,7 +54,7 @@ function SuccessBanner({
       {result.reconciliation_warning && (
         <ReconciliationBanner delta={result.reconciliation?.delta} className="text-left" />
       )}
-      <div className="flex justify-center gap-3">
+      <div className="flex flex-wrap justify-center gap-3">
         <Button variant="outline" asChild>
           <Link to="/uploads/history">
             <History className="h-4 w-4 mr-2" />
@@ -102,10 +102,10 @@ function ActiveSessions({ onResume }: { onResume: (sessionId: string) => void })
           {sessions.map((s) => (
             <div
               key={s.preview_session_id}
-              className="flex items-center justify-between rounded-md border p-3"
+              className="flex flex-col gap-3 rounded-md border p-3 sm:flex-row sm:items-center sm:justify-between"
             >
               <div>
-                <p className="text-sm font-medium">{s.filename}</p>
+                <p className="text-sm font-medium break-all">{s.filename}</p>
                 <p className="text-xs text-muted-foreground">
                   {INSTITUTION_LABELS[s.institution as Institution] ?? s.institution} · Created{' '}
                   {formatDateTime(s.created_at)}
@@ -127,6 +127,7 @@ function ActiveSessions({ onResume }: { onResume: (sessionId: string) => void })
                   className="text-destructive hover:text-destructive hover:border-destructive"
                   onClick={() => cancelSession.mutate(s.preview_session_id)}
                   disabled={cancelSession.isPending}
+                  aria-label="Cancel session"
                 >
                   <X className="h-3 w-3" />
                 </Button>
@@ -156,7 +157,7 @@ export function UploadsPage() {
 
   return (
     <div className="p-4 sm:p-6">
-      <div className="flex items-center justify-between mb-6">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 sm:mb-6">
         <div>
           <h1 className="text-xl font-semibold">Uploads</h1>
           <p className="text-sm text-muted-foreground mt-0.5">

@@ -2,15 +2,17 @@ import { Tag } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { cn } from '@/lib/utils';
 import type { TagResponse } from '@/types/transactions';
 
 export function TagsCell({
-  tagUuids, allTags, onToggle, disabled,
+  tagUuids, allTags, onToggle, disabled, className,
 }: {
   tagUuids: string[];
   allTags: TagResponse[];
   onToggle: (uuid: string) => void;
   disabled: boolean;
+  className?: string;
 }) {
   const userTags = allTags.filter((t) => !t.is_system);
 
@@ -20,7 +22,7 @@ export function TagsCell({
         <Button
           size="sm"
           variant="outline"
-          className="h-7 text-xs w-full justify-start font-normal"
+          className={cn('h-7 text-xs w-full justify-start font-normal', className)}
           disabled={disabled}
         >
           <Tag className="h-3 w-3 mr-1 shrink-0" />
@@ -39,7 +41,7 @@ export function TagsCell({
             {userTags.map((tag) => (
               <div
                 key={tag.id}
-                className="flex items-center gap-2 rounded px-1 py-0.5 cursor-pointer hover:bg-muted"
+                className="flex items-center gap-2 rounded px-1 py-2 cursor-pointer hover:bg-muted sm:py-0.5"
                 onClick={() => onToggle(tag.id)}
               >
                 <Checkbox

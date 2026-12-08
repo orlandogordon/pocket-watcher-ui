@@ -52,7 +52,7 @@ export function DemoSampleButtons({ onPreviewReady }: DemoSampleButtonsProps) {
   return (
     <div className="max-w-md mx-auto">
       <div className="mb-6">
-        <h1 className="text-2xl font-semibold">Try a sample statement</h1>
+        <h1 className="text-xl font-semibold sm:text-2xl">Try a sample statement</h1>
         <p className="text-sm text-muted-foreground mt-1">
           Pick a sample to run the real import flow — uploads are parsed, categorized by
           AI, and previewed before import. (This is a shared demo, so you can&apos;t upload
@@ -65,14 +65,13 @@ export function DemoSampleButtons({ onPreviewReady }: DemoSampleButtonsProps) {
           const isActive = activeFile === sample.file;
           return (
             <Card key={sample.file}>
-              <CardContent className="flex items-center justify-between gap-4 p-4">
+              <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                 <div className="min-w-0">
                   <p className="text-sm font-medium">{sample.label}</p>
                   <p className="text-xs text-muted-foreground">{sample.blurb}</p>
                 </div>
                 <Button
-                  size="sm"
-                  className="shrink-0"
+                  className="shrink-0 max-sm:w-full sm:h-8"
                   onClick={() => handleTry(sample)}
                   disabled={upload.isPending}
                 >
