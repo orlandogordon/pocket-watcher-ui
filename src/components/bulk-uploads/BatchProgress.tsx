@@ -115,7 +115,7 @@ export function BatchProgress({
       </div>
 
       {terminal && (
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <Summary label="Created" value={batch.created} />
           <Summary label="Skipped" value={batch.skipped} />
           <Summary label="Needs review" value={batch.needs_review} />
@@ -254,7 +254,7 @@ export function BatchProgress({
 function Summary({ label, value }: { label: string; value: number }) {
   return (
     <div className="rounded-md border p-3 text-center">
-      <p className="text-2xl font-bold tabular-nums">{value}</p>
+      <p className="text-xl font-bold sm:text-2xl tabular-nums">{value}</p>
       <p className="text-xs text-muted-foreground">{label}</p>
     </div>
   );

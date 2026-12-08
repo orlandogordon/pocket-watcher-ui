@@ -372,7 +372,7 @@ function SnapshotEditDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md" aria-describedby={undefined}>
+      <DialogContent className="sm:max-w-md" aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle>Edit Snapshot</DialogTitle>
           {snapshot && (
@@ -602,8 +602,8 @@ export function AdminPage() {
   );
 
   return (
-    <div className="p-6 space-y-6 max-w-7xl">
-      <h1 className="text-2xl font-bold tracking-tight">Admin</h1>
+    <div className="p-4 space-y-4 sm:p-6 sm:space-y-6 max-w-7xl">
+      <h1 className="text-xl font-bold sm:text-2xl tracking-tight">Admin</h1>
       <Card>
         <CardHeader>
           <CardTitle>Create User</CardTitle>

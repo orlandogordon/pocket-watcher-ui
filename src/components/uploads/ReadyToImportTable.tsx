@@ -28,6 +28,7 @@ import type { TagResponse } from '@/types/transactions';
 import type { MerchantSource, PreviewItem } from '@/types/uploads';
 import { useRowEdits, isInvestmentItem, TX_TYPES, SECURITY_TYPES, type RowEdits } from './upload-utils';
 import { TagsCell } from './TagsCell';
+import { useIsWide } from '@/hooks/useMediaQuery';
 
 const DUPLICATE_TYPE_LABELS: Record<string, string> = {
   database: 'DB Match',
@@ -150,12 +151,27 @@ function DetailRow({
   colSpan: number;
   showInvestmentCols: boolean;
 }) {
+  return (
+    <TableRow className="bg-muted/30 hover:bg-muted/30">
+      <TableCell colSpan={colSpan} className="py-2 px-4">
+        <DetailContent item={item} showInvestmentCols={showInvestmentCols} />
+      </TableCell>
+    </TableRow>
+  );
+}
+
+/** The parser's original values for one row ("View original"). */
+function DetailContent({
+  item,
+  showInvestmentCols,
+}: {
+  item: PreviewItem;
+  showInvestmentCols: boolean;
+}) {
   const pd = item.parsed_data;
   const rawAmount = pd.amount ?? pd.total_amount ?? '0';
 
   return (
-    <TableRow className="bg-muted/30 hover:bg-muted/30">
-      <TableCell colSpan={colSpan} className="py-2 px-4">
         <div className="space-y-1.5 text-xs">
           <div>
             <span className="text-muted-foreground">Original description: </span>
@@ -214,13 +230,11 @@ function DetailRow({
             )}
           </div>
         </div>
-      </TableCell>
-    </TableRow>
   );
 }
 
 function ReadyRow({
-  item, onReject, onEditSave, isPending, pendingTempId, selected, onToggleSelect, expanded, onToggleExpanded, categories, categoryMap, allTags, showInvestmentCols, showRegularCols, totalCols,
+  item, onReject, onEditSave, isPending, pendingTempId, selected, onToggleSelect, expanded, onToggleExpanded, categories, categoryMap, allTags, showInvestmentCols, showRegularCols, totalCols, layout,
 }: {
   item: PreviewItem;
   onReject: (tempId: string) => void;
@@ -237,6 +251,7 @@ function ReadyRow({
   showInvestmentCols: boolean;
   showRegularCols: boolean;
   totalCols: number;
+  layout: 'row' | 'card';
 }) {
   const {
     edits,
@@ -285,247 +300,328 @@ function ReadyRow({
     setSubcategoryUuid('');
   }
 
+  const card = layout === 'card';
+  // Table cells use compact fixed widths; cards stack full-width, touch-sized controls.
+  const w = (rowClass: string) => (card ? 'w-full' : rowClass);
+  const ctl = card ? 'h-9 text-sm' : 'h-7 text-xs';
+
+  const expandButton = (
+    <button
+      type="button"
+      data-touch-target
+      onClick={() => onToggleExpanded(item.temp_id)}
+      className="text-muted-foreground hover:text-foreground"
+      title={expanded ? 'Hide original' : 'View original'}
+      aria-label={expanded ? 'Hide original' : 'View original'}
+      aria-expanded={expanded}
+    >
+      {expanded ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
+    </button>
+  );
+  const selectBox = (
+    <Checkbox
+      checked={selected}
+      onCheckedChange={() => onToggleSelect(item.temp_id)}
+      disabled={disabled}
+      aria-label="Select row"
+    />
+  );
+  const dateField = (
+    <Input
+      value={transactionDate}
+      onChange={(e) => setTransactionDate(e.target.value)}
+      onBlur={() => saveEdits()}
+      className={cn(ctl, w('w-28'))}
+      disabled={disabled}
+      placeholder="YYYY-MM-DD"
+      aria-label="Date"
+    />
+  );
+  const duplicateBadge = item.duplicate_type && item.duplicate_type !== 'unmapped_type' && (
+    <Badge
+      variant="secondary"
+      className="text-[10px] shrink-0 bg-amber-100 text-amber-700 border-amber-200"
+      title={
+        item.duplicate_info?.existing_transaction
+          ? `Duplicate: ${item.duplicate_info.existing_transaction.description} · ${formatCurrency(parseFloat(item.duplicate_info.existing_transaction.total_amount ?? item.duplicate_info.existing_transaction.amount ?? '0'))} · ${item.duplicate_info.existing_transaction.transaction_date}`
+          : `Duplicate (${DUPLICATE_TYPE_LABELS[item.duplicate_type] ?? item.duplicate_type})`
+      }
+    >
+      {DUPLICATE_TYPE_LABELS[item.duplicate_type] ?? 'Dup'}
+    </Badge>
+  );
+  const descriptionBlock = (
+    <div className="flex flex-col gap-1">
+      <div className="flex items-center gap-1.5">
+        <Input
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          onBlur={() => saveEdits()}
+          className={ctl}
+          disabled={disabled}
+          placeholder="Description"
+          aria-label="Description"
+        />
+        {duplicateBadge}
+      </div>
+      {!isInvestment && (
+        <div className="flex items-center gap-1.5">
+          <Input
+            value={merchantName}
+            onChange={(e) => setMerchantName(e.target.value)}
+            onBlur={() => saveEdits()}
+            className={cn(card ? ctl : 'h-6 text-xs', 'text-muted-foreground')}
+            disabled={disabled}
+            placeholder="Merchant (none detected)"
+            aria-label="Merchant"
+          />
+          {item.merchant_source && merchantName.trim() && (
+            <MerchantSourceBadge source={item.merchant_source} />
+          )}
+          {suggestedMerchant && <SuggestedPill />}
+        </div>
+      )}
+      {item.tier_a_suggestion && (
+        <TierAProposal
+          partnerName={item.tier_a_suggestion.suggested_partner_account_name}
+          matchedToken={item.tier_a_suggestion.matched_token}
+          currentType={transactionType}
+          disabled={disabled}
+          onRevert={() => {
+            setTransactionType(TIER_A_REVERT_TYPE);
+            saveEdits({ transaction_type: TIER_A_REVERT_TYPE });
+          }}
+          onReapply={() => {
+            setTransactionType('TRANSFER_OUT');
+            saveEdits({ transaction_type: 'TRANSFER_OUT' });
+          }}
+        />
+      )}
+      {willNeedReview && (
+        <div
+          className="text-[10px] text-amber-700"
+          title="Backend will auto-apply the Needs Review system tag at confirm time when category or merchant is blank."
+        >
+          Will be tagged Needs Review on import
+        </div>
+      )}
+    </div>
+  );
+  const amountField = (
+    <Input
+      value={amount}
+      onChange={(e) => setAmount(e.target.value)}
+      onBlur={() => saveEdits()}
+      className={cn(ctl, 'text-right', w('w-24'))}
+      disabled={disabled}
+      inputMode="decimal"
+      aria-label="Amount"
+    />
+  );
+  const symbolField = (
+    <Input
+      value={symbol}
+      onChange={(e) => setSymbol(e.target.value)}
+      onBlur={() => saveEdits()}
+      className={cn(ctl, w('w-20'))}
+      disabled={disabled || !isInvestment}
+      placeholder={isInvestment ? 'Symbol' : ''}
+      aria-label="Symbol"
+    />
+  );
+  const securityField = (
+    <Select value={securityType} onValueChange={(val) => { setSecurityType(val); saveEdits({ security_type: val }); }} disabled={disabled || !isInvestment}>
+      <SelectTrigger className={cn(ctl, w('w-28'))} aria-label="Security type">
+        <SelectValue placeholder="Security" />
+      </SelectTrigger>
+      <SelectContent>
+        {SECURITY_TYPES.map((t) => (
+          <SelectItem key={t} value={t} className="text-xs">{formatTypeLabel(t)}</SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+  const quantityField = (
+    <Input
+      value={quantity}
+      onChange={(e) => setQuantity(e.target.value)}
+      onBlur={() => saveEdits()}
+      className={cn(ctl, 'text-right', w('w-16'))}
+      disabled={disabled || !isInvestment}
+      placeholder={isInvestment ? 'Qty' : ''}
+      inputMode="decimal"
+      aria-label="Quantity"
+    />
+  );
+  const priceField = (
+    <Input
+      value={pricePerShare}
+      onChange={(e) => setPricePerShare(e.target.value)}
+      onBlur={() => saveEdits()}
+      className={cn(ctl, 'text-right', w('w-20'))}
+      disabled={disabled || !isInvestment}
+      placeholder={isInvestment ? 'Price' : ''}
+      inputMode="decimal"
+      aria-label="Price per share"
+    />
+  );
+  const typeField = (
+    <Select value={transactionType} onValueChange={(val) => { setTransactionType(val); saveEdits({ transaction_type: val }); }} disabled={disabled}>
+      <SelectTrigger className={cn(ctl, w('w-28'))} aria-label="Type">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {TX_TYPES.map((t) => (
+          <SelectItem key={t} value={t} className="text-xs">{formatTypeLabel(t)}</SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+  const categoryField = (
+    <div className="flex items-center gap-1.5">
+      <Select value={categoryUuid} onValueChange={(val) => { handleCategoryChange(val); saveEdits({ category_uuid: val, subcategory_uuid: '' }); }} disabled={disabled}>
+        <SelectTrigger className={cn(ctl, card ? 'min-w-0 flex-1' : 'w-36')} aria-label="Category">
+          <SelectValue placeholder="No category" />
+        </SelectTrigger>
+        <SelectContent>
+          {categories.filter((c) => !c.parent_category_uuid).map((cat) => (
+            <SelectItem key={cat.id} value={cat.id} className="text-xs">
+              {cat.name}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      {!isInvestment && suggestedCategory && <SuggestedPill />}
+    </div>
+  );
+  const subcategoryField = (
+    <Select
+      value={subcategoryUuid}
+      onValueChange={(val) => { setSubcategoryUuid(val); saveEdits({ subcategory_uuid: val }); }}
+      disabled={disabled || subcategories.length === 0}
+    >
+      <SelectTrigger className={cn(ctl, w('w-36'))} aria-label="Subcategory">
+        <SelectValue placeholder="No subcategory" />
+      </SelectTrigger>
+      <SelectContent>
+        {subcategories.map((cat) => (
+          <SelectItem key={cat.id} value={cat.id} className="text-xs">{cat.name}</SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+  const tagsField = !isInvestment && (
+    <TagsCell tagUuids={tagUuids} allTags={allTags} onToggle={(uuid) => {
+      const newTags = tagUuids.includes(uuid) ? tagUuids.filter((t) => t !== uuid) : [...tagUuids, uuid];
+      toggleTag(uuid);
+      saveEdits({ tag_uuids: newTags });
+    }} disabled={disabled} className={card ? 'h-9 text-sm' : undefined} />
+  );
+  const commentsField = (
+    <Input
+      value={comments}
+      onChange={(e) => setComments(e.target.value)}
+      onBlur={() => saveEdits()}
+      className={cn(ctl, w('w-32'))}
+      disabled={disabled}
+      placeholder="Notes"
+      aria-label="Notes"
+    />
+  );
+  const rejectButton = (
+    <Button
+      size="sm"
+      variant="outline"
+      className="h-7 text-xs text-destructive data-[card]:h-9 data-[card]:text-sm border-destructive/40 hover:bg-destructive/10 hover:text-destructive"
+      disabled={disabled}
+      onClick={() => onReject(item.temp_id)}
+      title="Reject this item"
+      data-card={card || undefined}
+    >
+      <X className="h-3 w-3 mr-1" />
+      Reject
+    </Button>
+  );
+  const flagged = willNeedReview || isLowConfidence;
+
+  if (card) {
+    return (
+      <li className={cn('space-y-2 rounded-lg border bg-card p-3', flagged && 'border-l-4 border-l-amber-400')}>
+        <div className="flex items-center gap-3">
+          {selectBox}
+          <div className="grid flex-1 grid-cols-2 gap-2">
+            {dateField}
+            {amountField}
+          </div>
+        </div>
+        {descriptionBlock}
+        {isInvestment && (
+          <div className="grid grid-cols-2 gap-2">
+            {symbolField}
+            {securityField}
+            {quantityField}
+            {priceField}
+          </div>
+        )}
+        <div className="grid grid-cols-2 gap-2">
+          {typeField}
+          {!isInvestment ? tagsField : <span />}
+          {!isInvestment && categoryField}
+          {!isInvestment && subcategoryField}
+        </div>
+        {commentsField}
+        <div className="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => onToggleExpanded(item.temp_id)}
+            className="inline-flex min-h-11 items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+            aria-expanded={expanded}
+          >
+            {expanded ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
+            {expanded ? 'Hide original' : 'View original'}
+          </button>
+          {rejectButton}
+        </div>
+        {expanded && (
+          <div className="rounded-md bg-muted/30 p-2">
+            <DetailContent item={item} showInvestmentCols={isInvestment} />
+          </div>
+        )}
+      </li>
+    );
+  }
+
   return (
     <>
-      <TableRow className={cn((willNeedReview || isLowConfidence) && 'border-l-4 border-l-amber-400')}>
+      <TableRow className={cn(flagged && 'border-l-4 border-l-amber-400')}>
         <TableCell>
           <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => onToggleExpanded(item.temp_id)}
-              className="text-muted-foreground hover:text-foreground"
-              title={expanded ? 'Hide original' : 'View original'}
-            >
-              {expanded ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
-            </button>
-            <Checkbox checked={selected} onCheckedChange={() => onToggleSelect(item.temp_id)} disabled={disabled} />
+            {expandButton}
+            {selectBox}
           </div>
         </TableCell>
-        {/* Date */}
-        <TableCell>
-          <Input
-            value={transactionDate}
-            onChange={(e) => setTransactionDate(e.target.value)}
-            onBlur={() => saveEdits()}
-            className="h-7 text-xs w-28"
-            disabled={disabled}
-            placeholder="YYYY-MM-DD"
-          />
-        </TableCell>
-        {/* Description + Merchant + duplicate / suggested / source pills */}
-        <TableCell>
-          <div className="flex flex-col gap-1">
-            <div className="flex items-center gap-1.5">
-              <Input
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                onBlur={() => saveEdits()}
-                className="h-7 text-xs"
-                disabled={disabled}
-                placeholder="Description"
-              />
-              {item.duplicate_type && item.duplicate_type !== 'unmapped_type' && (
-                <Badge
-                  variant="secondary"
-                  className="text-[10px] shrink-0 bg-amber-100 text-amber-700 border-amber-200"
-                  title={
-                    item.duplicate_info?.existing_transaction
-                      ? `Duplicate: ${item.duplicate_info.existing_transaction.description} · ${formatCurrency(parseFloat(item.duplicate_info.existing_transaction.total_amount ?? item.duplicate_info.existing_transaction.amount ?? '0'))} · ${item.duplicate_info.existing_transaction.transaction_date}`
-                      : `Duplicate (${DUPLICATE_TYPE_LABELS[item.duplicate_type] ?? item.duplicate_type})`
-                  }
-                >
-                  {DUPLICATE_TYPE_LABELS[item.duplicate_type] ?? 'Dup'}
-                </Badge>
-              )}
-            </div>
-            {!isInvestment && (
-              <div className="flex items-center gap-1.5">
-                <Input
-                  value={merchantName}
-                  onChange={(e) => setMerchantName(e.target.value)}
-                  onBlur={() => saveEdits()}
-                  className="h-6 text-xs text-muted-foreground"
-                  disabled={disabled}
-                  placeholder="Merchant (none detected)"
-                />
-                {item.merchant_source && merchantName.trim() && (
-                  <MerchantSourceBadge source={item.merchant_source} />
-                )}
-                {suggestedMerchant && <SuggestedPill />}
-              </div>
-            )}
-            {item.tier_a_suggestion && (
-              <TierAProposal
-                partnerName={item.tier_a_suggestion.suggested_partner_account_name}
-                matchedToken={item.tier_a_suggestion.matched_token}
-                currentType={transactionType}
-                disabled={disabled}
-                onRevert={() => {
-                  setTransactionType(TIER_A_REVERT_TYPE);
-                  saveEdits({ transaction_type: TIER_A_REVERT_TYPE });
-                }}
-                onReapply={() => {
-                  setTransactionType('TRANSFER_OUT');
-                  saveEdits({ transaction_type: 'TRANSFER_OUT' });
-                }}
-              />
-            )}
-            {willNeedReview && (
-              <div
-                className="text-[10px] text-amber-700"
-                title="Backend will auto-apply the Needs Review system tag at confirm time when category or merchant is blank."
-              >
-                Will be tagged Needs Review on import
-              </div>
-            )}
-          </div>
-        </TableCell>
-        {/* Amount */}
-        <TableCell>
-          <Input
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            onBlur={() => saveEdits()}
-            className="h-7 text-xs w-24 text-right"
-            disabled={disabled}
-          />
-        </TableCell>
-        {/* Investment columns */}
+        <TableCell>{dateField}</TableCell>
+        <TableCell>{descriptionBlock}</TableCell>
+        <TableCell>{amountField}</TableCell>
         {showInvestmentCols && (
           <>
-            <TableCell>
-              <Input
-                value={symbol}
-                onChange={(e) => setSymbol(e.target.value)}
-                onBlur={() => saveEdits()}
-                className="h-7 text-xs w-20"
-                disabled={disabled || !isInvestment}
-                placeholder={isInvestment ? 'Symbol' : ''}
-              />
-            </TableCell>
-            <TableCell>
-              <Select value={securityType} onValueChange={(val) => { setSecurityType(val); saveEdits({ security_type: val }); }} disabled={disabled || !isInvestment}>
-                <SelectTrigger className="h-7 text-xs w-28">
-                  <SelectValue placeholder="Security" />
-                </SelectTrigger>
-                <SelectContent>
-                  {SECURITY_TYPES.map((t) => (
-                    <SelectItem key={t} value={t} className="text-xs">{formatTypeLabel(t)}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </TableCell>
-            <TableCell>
-              <Input
-                value={quantity}
-                onChange={(e) => setQuantity(e.target.value)}
-                onBlur={() => saveEdits()}
-                className="h-7 text-xs w-16 text-right"
-                disabled={disabled || !isInvestment}
-                placeholder={isInvestment ? 'Qty' : ''}
-              />
-            </TableCell>
-            <TableCell>
-              <Input
-                value={pricePerShare}
-                onChange={(e) => setPricePerShare(e.target.value)}
-                onBlur={() => saveEdits()}
-                className="h-7 text-xs w-20 text-right"
-                disabled={disabled || !isInvestment}
-                placeholder={isInvestment ? 'Price' : ''}
-              />
-            </TableCell>
+            <TableCell>{symbolField}</TableCell>
+            <TableCell>{securityField}</TableCell>
+            <TableCell>{quantityField}</TableCell>
+            <TableCell>{priceField}</TableCell>
           </>
         )}
-        {/* Type */}
-        <TableCell>
-          <Select value={transactionType} onValueChange={(val) => { setTransactionType(val); saveEdits({ transaction_type: val }); }} disabled={disabled}>
-            <SelectTrigger className="h-7 text-xs w-28">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {TX_TYPES.map((t) => (
-                <SelectItem key={t} value={t} className="text-xs">{formatTypeLabel(t)}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </TableCell>
-        {/* Category */}
+        <TableCell>{typeField}</TableCell>
         {showRegularCols && (
           <>
-            <TableCell>
-              <div className="flex items-center gap-1.5">
-                <Select value={categoryUuid} onValueChange={(val) => { handleCategoryChange(val); saveEdits({ category_uuid: val, subcategory_uuid: '' }); }} disabled={disabled}>
-                  <SelectTrigger className="h-7 text-xs w-36">
-                    <SelectValue placeholder="No category" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {categories.filter((c) => !c.parent_category_uuid).map((cat) => (
-                      <SelectItem key={cat.id} value={cat.id} className="text-xs">
-                        {cat.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                {!isInvestment && suggestedCategory && <SuggestedPill />}
-              </div>
-            </TableCell>
-            {/* Subcategory */}
-            <TableCell>
-              <Select
-                value={subcategoryUuid}
-                onValueChange={(val) => { setSubcategoryUuid(val); saveEdits({ subcategory_uuid: val }); }}
-                disabled={disabled || subcategories.length === 0}
-              >
-                <SelectTrigger className="h-7 text-xs w-36">
-                  <SelectValue placeholder="No subcategory" />
-                </SelectTrigger>
-                <SelectContent>
-                  {subcategories.map((cat) => (
-                    <SelectItem key={cat.id} value={cat.id} className="text-xs">{cat.name}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </TableCell>
+            <TableCell>{categoryField}</TableCell>
+            <TableCell>{subcategoryField}</TableCell>
           </>
         )}
         {/* Tags (not supported for investment transactions) */}
-        {showRegularCols && (
-          <TableCell>
-            {!isInvestment && (
-              <TagsCell tagUuids={tagUuids} allTags={allTags} onToggle={(uuid) => {
-                const newTags = tagUuids.includes(uuid) ? tagUuids.filter((t) => t !== uuid) : [...tagUuids, uuid];
-                toggleTag(uuid);
-                saveEdits({ tag_uuids: newTags });
-              }} disabled={disabled} />
-            )}
-          </TableCell>
-        )}
-        {/* Comments */}
-        <TableCell>
-          <Input
-            value={comments}
-            onChange={(e) => setComments(e.target.value)}
-            onBlur={() => saveEdits()}
-            className="h-7 text-xs w-32"
-            disabled={disabled}
-            placeholder="Notes"
-          />
-        </TableCell>
-        {/* Actions */}
-        <TableCell>
-          <Button
-            size="sm"
-            variant="outline"
-            className="h-7 text-xs text-destructive border-destructive/40 hover:bg-destructive/10 hover:text-destructive"
-            disabled={disabled}
-            onClick={() => onReject(item.temp_id)}
-            title="Reject this item"
-          >
-            <X className="h-3 w-3 mr-1" />
-            Reject
-          </Button>
-        </TableCell>
+        {showRegularCols && <TableCell>{tagsField}</TableCell>}
+        <TableCell>{commentsField}</TableCell>
+        <TableCell>{rejectButton}</TableCell>
       </TableRow>
       {expanded && (
         <DetailRow item={item} colSpan={totalCols} showInvestmentCols={showInvestmentCols} />
@@ -538,6 +634,7 @@ export function ReadyToImportTable({ items, onReject, onBulkReject, onEditSave, 
   const { data: categoriesData = [] } = useCategories();
   const categoryMap = buildCategoryMap(categoriesData);
   const { data: allTags = [] } = useTags();
+  const wide = useIsWide();
 
   const showInvestmentCols = items.some((i) => isInvestmentItem(i));
   const showRegularCols = items.some((i) => !isInvestmentItem(i));
@@ -586,6 +683,61 @@ export function ReadyToImportTable({ items, onReject, onBulkReject, onEditSave, 
   // + investment cols: 4 (Symbol, Security, Qty, Price)
   // + regular cols: 2 (Category, Subcategory) + 1 (Tags)
   const totalCols = 7 + (showInvestmentCols ? 4 : 0) + (showRegularCols ? 3 : 0);
+
+  const bulkBar = selected.size > 0 && (
+    <div className="flex items-center gap-2 border-t bg-muted/40 px-4 py-2 max-lg:sticky max-lg:bottom-0 max-lg:rounded-b-md max-lg:border max-lg:bg-background">
+      <span className="text-xs text-muted-foreground mr-2">{selected.size} selected</span>
+      <Button
+        size="sm"
+        variant="outline"
+        className="h-7 text-xs text-destructive border-destructive/40 hover:bg-destructive/10 hover:text-destructive"
+        onClick={handleBulkReject}
+        disabled={isPending}
+      >
+        <X className="h-3 w-3 mr-1" />
+        Reject Selected
+      </Button>
+    </div>
+  );
+
+  if (!wide) {
+    return (
+      <div className="space-y-2">
+        <label className="flex min-h-11 items-center gap-3 px-3 text-sm text-muted-foreground">
+          <Checkbox
+            checked={allSelected ? true : someSelected ? 'indeterminate' : false}
+            onCheckedChange={toggleAll}
+            disabled={isPending || items.length === 0}
+          />
+          Select all ({items.length})
+        </label>
+        <ul className="space-y-2">
+          {items.map((item) => (
+            <ReadyRow
+              key={item.temp_id}
+              item={item}
+              onReject={onReject}
+              onEditSave={onEditSave}
+              isPending={isPending}
+              pendingTempId={pendingTempId}
+              selected={selected.has(item.temp_id)}
+              onToggleSelect={toggle}
+              expanded={expanded.has(item.temp_id)}
+              onToggleExpanded={toggleExpanded}
+              categories={categoriesData}
+              categoryMap={categoryMap}
+              allTags={allTags}
+              showInvestmentCols={showInvestmentCols}
+              showRegularCols={showRegularCols}
+              totalCols={totalCols}
+              layout="card"
+            />
+          ))}
+        </ul>
+        {bulkBar}
+      </div>
+    );
+  }
 
   return (
     <div className="rounded-md border">
@@ -642,26 +794,13 @@ export function ReadyToImportTable({ items, onReject, onBulkReject, onEditSave, 
                 showInvestmentCols={showInvestmentCols}
                 showRegularCols={showRegularCols}
                 totalCols={totalCols}
+                layout="row"
               />
             ))}
           </TableBody>
         </Table>
       </div>
-      {selected.size > 0 && (
-        <div className="flex items-center gap-2 border-t bg-muted/40 px-4 py-2">
-          <span className="text-xs text-muted-foreground mr-2">{selected.size} selected</span>
-          <Button
-            size="sm"
-            variant="outline"
-            className="h-7 text-xs text-destructive border-destructive/40 hover:bg-destructive/10 hover:text-destructive"
-            onClick={handleBulkReject}
-            disabled={isPending}
-          >
-            <X className="h-3 w-3 mr-1" />
-            Reject Selected
-          </Button>
-        </div>
-      )}
+      {bulkBar}
     </div>
   );
 }

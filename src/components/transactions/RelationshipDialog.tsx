@@ -154,7 +154,7 @@ export function RelationshipDialog({ open, onOpenChange, transaction }: Props) {
         if (!o) { resetForm(); setShowForm(false); setEditingRel(null); }
         onOpenChange(o);
       }}>
-        <DialogContent className="max-w-lg max-h-[80vh] overflow-y-auto">
+        <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Transaction Relationships</DialogTitle>
             {transaction && (

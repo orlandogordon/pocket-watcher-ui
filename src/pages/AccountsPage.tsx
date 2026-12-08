@@ -46,15 +46,15 @@ export function AccountsPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6 p-6">
+    <div className="flex flex-col gap-4 p-4 sm:gap-6 sm:p-6">
       {/* Stats row */}
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 max-sm:[&>:first-child]:col-span-2">
         <Card>
           <CardHeader className="pb-1">
             <CardTitle className="text-sm font-medium text-muted-foreground">Net Worth</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className={`text-2xl font-bold ${stats ? (parseFloat(stats.net_worth) >= 0 ? 'text-green-600' : 'text-red-500') : ''}`}>
+            <p className={`text-xl font-bold sm:text-2xl ${stats ? (parseFloat(stats.net_worth) >= 0 ? 'text-green-600' : 'text-red-500') : ''}`}>
               {stats ? formatCurrency(stats.net_worth) : '—'}
             </p>
           </CardContent>
@@ -64,7 +64,7 @@ export function AccountsPage() {
             <CardTitle className="text-sm font-medium text-muted-foreground">Total Assets</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold text-green-600">
+            <p className="text-xl font-bold sm:text-2xl text-green-600">
               {stats ? formatCurrency(stats.total_assets) : '—'}
             </p>
           </CardContent>
@@ -74,7 +74,7 @@ export function AccountsPage() {
             <CardTitle className="text-sm font-medium text-muted-foreground">Total Liabilities</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold text-red-500">
+            <p className="text-xl font-bold sm:text-2xl text-red-500">
               {stats ? formatCurrency(stats.total_liabilities) : '—'}
             </p>
           </CardContent>
@@ -82,7 +82,7 @@ export function AccountsPage() {
       </div>
 
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-xl font-semibold">Accounts</h1>
         <div className="flex items-center gap-2">
           <Button size="sm" variant="outline" asChild>
@@ -114,11 +114,11 @@ export function AccountsPage() {
             <TableHeader>
               <TableRow>
                 <TableHead>Name</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead>Institution</TableHead>
-                <TableHead>Last 4</TableHead>
+                <TableHead className="max-md:hidden">Type</TableHead>
+                <TableHead className="max-md:hidden">Institution</TableHead>
+                <TableHead className="max-md:hidden">Last 4</TableHead>
                 <TableHead className="text-right">Balance</TableHead>
-                <TableHead className="w-[80px]" />
+                <TableHead className="md:w-[80px]" />
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -135,14 +135,23 @@ export function AccountsPage() {
                       >
                         {account.account_name}
                       </Link>
+                      <p className="text-xs font-normal text-muted-foreground md:hidden">
+                        {[
+                          TYPE_LABELS[account.account_type] ?? account.account_type,
+                          account.institution_name,
+                          account.account_number_last4 && `••${account.account_number_last4}`,
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </p>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="max-md:hidden">
                       <Badge variant="secondary">
                         {TYPE_LABELS[account.account_type] ?? account.account_type}
                       </Badge>
                     </TableCell>
-                    <TableCell>{account.institution_name}</TableCell>
-                    <TableCell>{account.account_number_last4 ?? '—'}</TableCell>
+                    <TableCell className="max-md:hidden">{account.institution_name}</TableCell>
+                    <TableCell className="max-md:hidden">{account.account_number_last4 ?? '—'}</TableCell>
                     <TableCell
                       className={`text-right font-medium tabular-nums ${
                         isNegative ? 'text-red-500' : 'text-green-600'
@@ -156,6 +165,7 @@ export function AccountsPage() {
                           size="icon"
                           variant="ghost"
                           className="h-7 w-7"
+                          aria-label="Edit account"
                           onClick={() => openEdit(account)}
                         >
                           <Pencil className="h-3.5 w-3.5" />
@@ -164,6 +174,7 @@ export function AccountsPage() {
                           size="icon"
                           variant="ghost"
                           className="h-7 w-7 text-destructive hover:text-destructive"
+                          aria-label="Delete account"
                           onClick={() => setDeleteTarget(account)}
                         >
                           <Trash2 className="h-3.5 w-3.5" />

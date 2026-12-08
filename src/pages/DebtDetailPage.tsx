@@ -34,7 +34,7 @@ function StatCard({
         <Icon className="h-4 w-4 text-muted-foreground" />
       </CardHeader>
       <CardContent>
-        <p className="text-2xl font-bold tabular-nums">{value}</p>
+        <p className="text-xl font-bold sm:text-2xl tabular-nums">{value}</p>
       </CardContent>
     </Card>
   );
@@ -63,7 +63,7 @@ export function DebtDetailPage() {
 
   if (!account) {
     return (
-      <div className="p-6">
+      <div className="p-4 sm:p-6">
         <Link to="/debt" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-4">
           <ArrowLeft className="h-4 w-4" /> Back to Debt
         </Link>
@@ -73,7 +73,7 @@ export function DebtDetailPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6 p-6">
+    <div className="flex flex-col gap-4 p-4 sm:gap-6 sm:p-6">
       {/* Header */}
       <div>
         <Link
@@ -89,7 +89,7 @@ export function DebtDetailPage() {
       </div>
 
       {/* Stat Cards */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <StatCard
           title={account.account_type === 'LOAN' ? 'Principal Balance' : 'Current Balance'}
           value={formatCurrency(account.balance)}
@@ -126,7 +126,7 @@ export function DebtDetailPage() {
 
       {/* Payment History */}
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
           <CardTitle className="text-base">Payment History</CardTitle>
           <Button size="sm" onClick={() => setFormOpen(true)}>
             <Plus className="h-4 w-4 mr-1" /> Record Payment
@@ -142,7 +142,37 @@ export function DebtDetailPage() {
               No payments recorded yet.
             </p>
           ) : (
-            <Table>
+            <>
+            <ul className="divide-y md:hidden">
+              {sortedPayments.map((p) => (
+                <li key={p.id} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <p className="text-sm tabular-nums">{formatDate(p.payment_date)}</p>
+                      <p className="font-semibold tabular-nums">{formatCurrency(p.payment_amount)}</p>
+                    </div>
+                    <p className="text-xs text-muted-foreground tabular-nums">
+                      Principal {formatCurrency(p.principal_amount)} · Interest{' '}
+                      {formatCurrency(p.interest_amount)} · Left{' '}
+                      {formatCurrency(p.remaining_balance_after_payment)}
+                    </p>
+                    {p.description && (
+                      <p className="truncate text-xs text-muted-foreground">{p.description}</p>
+                    )}
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 shrink-0"
+                    aria-label="Delete payment"
+                    onClick={() => setDeleteTarget(p)}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </li>
+              ))}
+            </ul>
+            <Table className="max-md:hidden">
               <TableHeader>
                 <TableRow>
                   <TableHead>Date</TableHead>
@@ -189,6 +219,7 @@ export function DebtDetailPage() {
                 ))}
               </TableBody>
             </Table>
+            </>
           )}
         </CardContent>
       </Card>

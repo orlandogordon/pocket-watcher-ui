@@ -198,7 +198,7 @@ export function InvestmentDetailPage() {
   if (!accountUuid) return null;
 
   return (
-    <div className="flex flex-col gap-6 p-6">
+    <div className="flex flex-col gap-4 p-4 sm:gap-6 sm:p-6">
       {/* Header */}
       <div className="space-y-1">
         <Link
@@ -233,7 +233,55 @@ export function InvestmentDetailPage() {
         ) : !holdings?.length ? (
           <p className="text-sm text-muted-foreground">No holdings yet.</p>
         ) : (
-          <div className="rounded-md border">
+          <>
+          <ul className="space-y-2 lg:hidden">
+            {holdings.map((h) => {
+              const qty = parseFloat(h.quantity);
+              const cost = parseFloat(h.average_cost_basis);
+              const price = h.current_price != null ? parseFloat(h.current_price) : NaN;
+              const hasPrice = !isNaN(price);
+              const marketValue = hasPrice ? qty * price : NaN;
+              const pl = hasPrice ? marketValue - qty * cost : NaN;
+              const pctGain = hasPrice && qty * cost !== 0 ? (pl / (qty * cost)) * 100 : NaN;
+              const plClass = hasPrice ? (pl >= 0 ? 'text-green-600' : 'text-destructive') : undefined;
+              return (
+                <li key={h.id} className="rounded-lg border bg-card p-3 text-sm">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="font-medium">{h.symbol}</p>
+                      <p className="truncate text-xs text-muted-foreground">
+                        {[
+                          h.api_symbol && h.api_symbol !== h.symbol
+                            ? formatOptionSymbol(h.api_symbol) ?? h.api_symbol
+                            : null,
+                          h.security_type,
+                        ]
+                          .filter(Boolean)
+                          .join(' · ') || '—'}
+                      </p>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <p className="font-semibold tabular-nums">
+                        {hasPrice ? formatCurrency(marketValue.toString()) : '—'}
+                      </p>
+                      <p className={cn('text-xs tabular-nums', plClass)}>
+                        {hasPrice
+                          ? `${pl >= 0 ? '+' : ''}${formatCurrency(pl.toString())}${
+                              isNaN(pctGain) ? '' : ` (${pctGain >= 0 ? '+' : ''}${pctGain.toFixed(2)}%)`
+                            }`
+                          : '—'}
+                      </p>
+                    </div>
+                  </div>
+                  <p className="mt-1 text-xs text-muted-foreground tabular-nums">
+                    {qty} @ {hasPrice ? formatCurrency(price.toString()) : '—'} · avg cost{' '}
+                    {formatCurrency(cost.toString())}
+                  </p>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="hidden rounded-md border lg:block">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -356,6 +404,7 @@ export function InvestmentDetailPage() {
               })()}
             </Table>
           </div>
+          </>
         )}
       </div>
 
@@ -377,11 +426,11 @@ export function InvestmentDetailPage() {
 
         {/* Filters */}
         {transactions && transactions.length > 0 && (
-          <div className="flex flex-wrap items-end gap-3">
+          <div className="grid grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap">
             <div className="space-y-1">
               <label className="text-xs font-medium text-muted-foreground">Type</label>
               <Select value={filterType} onValueChange={setFilterType}>
-                <SelectTrigger className="w-[140px] h-8 text-sm">
+                <SelectTrigger className="h-8 w-full text-sm sm:w-[140px]">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -400,7 +449,7 @@ export function InvestmentDetailPage() {
             <div className="space-y-1">
               <label className="text-xs font-medium text-muted-foreground">Symbol</label>
               <Select value={filterSymbol} onValueChange={setFilterSymbol}>
-                <SelectTrigger className="w-[120px] h-8 text-sm">
+                <SelectTrigger className="h-8 w-full text-sm sm:w-[120px]">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -420,7 +469,7 @@ export function InvestmentDetailPage() {
                 type="date"
                 value={filterDateFrom}
                 onChange={(e) => setFilterDateFrom(e.target.value)}
-                className="w-[140px] h-8 text-sm"
+                className="h-8 w-full text-sm sm:w-[140px]"
               />
             </div>
 
@@ -430,7 +479,7 @@ export function InvestmentDetailPage() {
                 type="date"
                 value={filterDateTo}
                 onChange={(e) => setFilterDateTo(e.target.value)}
-                className="w-[140px] h-8 text-sm"
+                className="h-8 w-full text-sm sm:w-[140px]"
               />
             </div>
 
@@ -450,7 +499,80 @@ export function InvestmentDetailPage() {
         ) : filteredTransactions.length === 0 ? (
           <p className="text-sm text-muted-foreground">No transactions match the current filters.</p>
         ) : (
-          <div className="rounded-md border">
+          <>
+          <ul className="space-y-2 lg:hidden">
+            {paginatedTransactions.map((tx) => {
+              const pl = getSalePL(tx);
+              const showPl =
+                tx.transaction_type === 'SELL' && !!tx.cost_basis_at_sale && !!tx.price_per_share && !!tx.quantity;
+              return (
+                <li key={tx.id} className="rounded-lg border bg-card p-3 text-sm">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="font-medium break-words">
+                        {tx.symbol ?? tx.description ?? '—'}
+                        {tx.api_symbol && tx.api_symbol !== tx.symbol && (
+                          <span className="ml-1 text-xs font-normal text-muted-foreground">
+                            {formatOptionSymbol(tx.api_symbol) ?? tx.api_symbol}
+                          </span>
+                        )}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {formatDate(tx.transaction_date)}
+                        {tx.quantity && ` · ${tx.quantity}`}
+                        {tx.price_per_share && ` @ ${formatCurrency(tx.price_per_share)}`}
+                      </p>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <p className="font-semibold tabular-nums">{formatCurrency(tx.total_amount)}</p>
+                      {showPl && (
+                        <p className={cn('text-xs tabular-nums', pl > 0 ? 'text-green-600' : pl < 0 ? 'text-red-500' : '')}>
+                          {pl >= 0 ? '+' : ''}{formatCurrency(pl.toString())}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  {tx.symbol && tx.description && (
+                    <p className="mt-1 truncate text-xs text-muted-foreground">{tx.description}</p>
+                  )}
+                  <div className="mt-2 flex items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-1">
+                      <Badge variant="secondary" className={cn('text-xs', TX_TYPE_COLORS[tx.transaction_type])}>
+                        {formatTypeLabel(tx.transaction_type)}
+                      </Badge>
+                      {tx.security_type && (
+                        <Badge variant="outline" className="text-xs">{tx.security_type}</Badge>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="h-7 w-7"
+                        aria-label="Edit"
+                        onClick={() => {
+                          setEditTx(tx);
+                          setTxFormOpen(true);
+                        }}
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                      </Button>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="h-7 w-7 text-destructive hover:text-destructive"
+                        aria-label="Delete"
+                        onClick={() => setDeleteTx(tx)}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="hidden rounded-md border lg:block">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -562,10 +684,11 @@ export function InvestmentDetailPage() {
               </TableBody>
             </Table>
           </div>
+          </>
         )}
 
         {filteredTransactions.length > 0 && (
-          <div className="flex items-center justify-between text-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
             <div className="flex items-center gap-2 text-muted-foreground">
               <span>Rows per page</span>
               <Select

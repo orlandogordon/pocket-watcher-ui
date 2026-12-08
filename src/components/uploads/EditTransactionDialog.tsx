@@ -107,7 +107,7 @@ export function EditTransactionDialog({ open, onOpenChange, item, sessionId }: E
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg" aria-describedby={undefined}>
+      <DialogContent className="sm:max-w-lg" aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle>Edit Transaction</DialogTitle>
         </DialogHeader>
@@ -133,7 +133,7 @@ export function EditTransactionDialog({ open, onOpenChange, item, sessionId }: E
               )}
             />
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid gap-4 sm:grid-cols-2">
               <FormField
                 control={form.control}
                 name="amount"

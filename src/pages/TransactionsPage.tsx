@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Pencil, Trash2, X, Tag, Scissors, CalendarRange, Link2, MoreHorizontal, ChevronUp, ChevronDown, ArrowLeftRight, AlertCircle } from 'lucide-react';
+import { Plus, Pencil, Trash2, X, Tag, Scissors, CalendarRange, Link2, MoreHorizontal, ChevronUp, ChevronDown, ArrowLeftRight, AlertCircle, SlidersHorizontal } from 'lucide-react';
 import { useTransactions, useTransactionStats } from '@/hooks/useTransactions';
 import { useAccounts } from '@/hooks/useAccounts';
 import { useCategories } from '@/hooks/useCategories';
@@ -18,6 +18,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { MultiSelect } from '@/components/ui/multi-select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
   Table,
   TableBody,
@@ -49,6 +50,16 @@ const EXPENSE_TYPES = new Set(['PURCHASE', 'WITHDRAWAL', 'FEE']);
 
 const LIMIT = 50;
 
+const SORT_OPTIONS = [
+  { value: 'transaction_date', label: 'Date' },
+  { value: 'amount', label: 'Amount' },
+  { value: 'description', label: 'Description' },
+  { value: 'merchant_name', label: 'Merchant' },
+  { value: 'category_uuid', label: 'Category' },
+  { value: 'account_uuid', label: 'Account' },
+  { value: 'transaction_type', label: 'Type' },
+];
+
 function SortIcon({ active, desc }: { active: boolean; desc: boolean }) {
   if (!active) return null;
   return desc ? (
@@ -69,11 +80,198 @@ const EMPTY_FILTERS: TransactionFilters = {
   description_search: undefined,
 };
 
+function TransferFlag({
+  flag,
+  onClick,
+}: {
+  flag: 'suggestion' | 'orphan' | undefined;
+  onClick: () => void;
+}) {
+  if (flag === 'suggestion') {
+    return (
+      <button
+        type="button"
+        data-touch-target
+        onClick={onClick}
+        className="text-amber-600 hover:text-amber-700"
+        title="Pending transfer suggestion — open inbox"
+        aria-label="Pending transfer suggestion — open inbox"
+      >
+        <ArrowLeftRight className="h-3.5 w-3.5" />
+      </button>
+    );
+  }
+  if (flag === 'orphan') {
+    return (
+      <button
+        type="button"
+        data-touch-target
+        onClick={onClick}
+        className="text-muted-foreground hover:text-foreground"
+        title="Orphan transfer — open inbox"
+        aria-label="Orphan transfer — open inbox"
+      >
+        <AlertCircle className="h-3.5 w-3.5" />
+      </button>
+    );
+  }
+  return null;
+}
+
+function RowActions({
+  tx,
+  onEdit,
+  onDelete,
+  onTags,
+  onSplit,
+  onAmortize,
+  onRelationships,
+}: {
+  tx: TransactionResponse;
+  onEdit: () => void;
+  onDelete: () => void;
+  onTags: () => void;
+  onSplit: () => void;
+  onAmortize: () => void;
+  onRelationships: () => void;
+}) {
+  return (
+    <div className="flex items-center gap-1">
+      <Button size="icon" variant="ghost" className="h-7 w-7" title="Edit" aria-label="Edit" onClick={onEdit}>
+        <Pencil className="h-3.5 w-3.5" />
+      </Button>
+      <Button
+        size="icon"
+        variant="ghost"
+        className="h-7 w-7 text-destructive hover:text-destructive"
+        title="Delete"
+        aria-label="Delete"
+        onClick={onDelete}
+      >
+        <Trash2 className="h-3.5 w-3.5" />
+      </Button>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button size="icon" variant="ghost" className="h-7 w-7" aria-label="More actions">
+            <MoreHorizontal className="h-3.5 w-3.5" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem onClick={onTags}>
+            <Tag className="mr-2 h-3.5 w-3.5" />
+            Manage Tags
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={onSplit}>
+            <Scissors className="mr-2 h-3.5 w-3.5" />
+            Split Categories
+          </DropdownMenuItem>
+          {!tx.split_allocations?.length && (
+            <DropdownMenuItem onClick={onAmortize}>
+              <CalendarRange className="mr-2 h-3.5 w-3.5" />
+              Amortize
+            </DropdownMenuItem>
+          )}
+          <DropdownMenuItem onClick={onRelationships}>
+            <Link2 className="mr-2 h-3.5 w-3.5" />
+            Relationships
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  );
+}
+
+function amountClass(tx: TransactionResponse) {
+  if (tx.transaction_type === 'TRANSFER_IN' || tx.transaction_type === 'TRANSFER_OUT') {
+    return 'text-muted-foreground';
+  }
+  return EXPENSE_TYPES.has(tx.transaction_type) ? 'text-red-500' : 'text-green-600';
+}
+
+function formatAmount(tx: TransactionResponse) {
+  return EXPENSE_TYPES.has(tx.transaction_type)
+    ? `−${formatCurrency(tx.amount)}`
+    : formatCurrency(tx.amount);
+}
+
+/** Stacked card for one transaction below the lg breakpoint, where the 12-column table won't fit. */
+function TransactionCard({
+  tx,
+  accountName,
+  transferFlag,
+  onInbox,
+  onRemoveTag,
+  removingTag,
+  actions,
+}: {
+  tx: TransactionResponse;
+  accountName: string | undefined;
+  transferFlag: 'suggestion' | 'orphan' | undefined;
+  onInbox: () => void;
+  onRemoveTag: (tagId: string) => void;
+  removingTag: boolean;
+  actions: React.ReactNode;
+}) {
+  const category = tx.split_allocations?.length
+    ? `Split (${tx.split_allocations.length})`
+    : [tx.category?.name, tx.subcategory?.name].filter(Boolean).join(' › ') || 'Uncategorized';
+  return (
+    <li className="rounded-lg border bg-card p-3">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="truncate text-sm font-medium">{tx.merchant_name ?? tx.description}</p>
+          {tx.merchant_name && (
+            <p className="truncate text-xs text-muted-foreground">{tx.description}</p>
+          )}
+        </div>
+        <p className={`shrink-0 text-sm font-semibold tabular-nums ${amountClass(tx)}`}>
+          {formatAmount(tx)}
+        </p>
+      </div>
+      <p className="mt-1 truncate text-xs text-muted-foreground">
+        {formatDate(tx.transaction_date)} · {accountName ?? '—'} · {category}
+      </p>
+      {tx.comments && (
+        <p className="mt-1 line-clamp-2 text-xs text-muted-foreground italic">{tx.comments}</p>
+      )}
+      <div className="mt-2 flex items-center justify-between gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-1">
+          <Badge variant="secondary" className="text-xs">
+            {formatTypeLabel(tx.transaction_type)}
+          </Badge>
+          <TransferFlag flag={transferFlag} onClick={onInbox} />
+          {(tx.tags ?? []).map((tag) => (
+            <span
+              key={tag.id}
+              className="inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-medium"
+              style={{ backgroundColor: tag.color, color: '#fff' }}
+            >
+              {tag.tag_name}
+              <button
+                type="button"
+                data-touch-target
+                onClick={() => onRemoveTag(tag.id)}
+                disabled={removingTag}
+                className="ml-0.5 rounded-full hover:bg-white/20 cursor-pointer disabled:opacity-50"
+                aria-label={`Remove ${tag.tag_name}`}
+              >
+                <X className="h-3 w-3" />
+              </button>
+            </span>
+          ))}
+        </div>
+        <div className="shrink-0">{actions}</div>
+      </div>
+    </li>
+  );
+}
+
 export function TransactionsPage() {
   const navigate = useNavigate();
   const [page, setPage] = useState(0);
   const [filters, setFilters] = useState<TransactionFilters>(EMPTY_FILTERS);
   const [pendingSearch, setPendingSearch] = useState('');
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const [formOpen, setFormOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<TransactionResponse | undefined>();
@@ -169,11 +367,14 @@ export function TransactionsPage() {
   }
 
   const net = stats ? parseFloat(stats.net) : 0;
+  const activeFilterCount = Object.entries(filters).filter(
+    ([key, v]) => key !== 'description_search' && (Array.isArray(v) ? v.length > 0 : !!v)
+  ).length;
 
   return (
-    <div className="flex flex-col gap-6 p-6">
+    <div className="flex flex-col gap-4 p-4 sm:gap-6 sm:p-6">
       {/* Stats bar */}
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <Card>
           <CardHeader className="pb-1">
             <CardTitle className="text-sm font-medium text-muted-foreground">
@@ -181,7 +382,7 @@ export function TransactionsPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold text-green-600">
+            <p className="text-xl font-bold sm:text-2xl text-green-600">
               {stats ? formatCurrency(stats.total_income) : '—'}
             </p>
           </CardContent>
@@ -193,7 +394,7 @@ export function TransactionsPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold text-red-500">
+            <p className="text-xl font-bold sm:text-2xl text-red-500">
               {stats
                 ? formatCurrency(String(Math.abs(parseFloat(stats.total_expenses))))
                 : '—'}
@@ -205,7 +406,7 @@ export function TransactionsPage() {
             <CardTitle className="text-sm font-medium text-muted-foreground">Net</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className={`text-2xl font-bold ${net >= 0 ? 'text-green-600' : 'text-red-500'}`}>
+            <p className={`text-xl font-bold sm:text-2xl ${net >= 0 ? 'text-green-600' : 'text-red-500'}`}>
               {stats ? formatCurrency(stats.net) : '—'}
             </p>
           </CardContent>
@@ -217,7 +418,7 @@ export function TransactionsPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold">{stats ? totalCount.toLocaleString() : '—'}</p>
+            <p className="text-xl font-bold sm:text-2xl">{stats ? totalCount.toLocaleString() : '—'}</p>
           </CardContent>
         </Card>
       </div>
@@ -231,10 +432,35 @@ export function TransactionsPage() {
         </Button>
       </div>
 
-      {/* Filter bar */}
-      <div className="flex flex-wrap items-center gap-2">
+      {/* Filter bar: search always visible; the rest folds away on phones */}
+      <div className="flex gap-2 sm:hidden">
+        <Input
+          className="flex-1"
+          placeholder="Search description..."
+          value={pendingSearch}
+          onChange={(e) => setPendingSearch(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              setFilter('description_search', pendingSearch || undefined);
+            }
+          }}
+          onBlur={() => setFilter('description_search', pendingSearch || undefined)}
+        />
+        <Button
+          variant="outline"
+          className="shrink-0"
+          onClick={() => setFiltersOpen((o) => !o)}
+          aria-expanded={filtersOpen}
+        >
+          <SlidersHorizontal className="h-4 w-4" />
+          Filters{activeFilterCount > 0 && ` (${activeFilterCount})`}
+        </Button>
+      </div>
+      <div
+        className={`grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center ${filtersOpen ? 'grid' : 'hidden'}`}
+      >
         <MultiSelect
-          className="w-44"
+          className="w-full sm:w-44"
           placeholder="All accounts"
           options={(accounts ?? [])
             .filter((a) => a.account_type !== 'INVESTMENT')
@@ -249,7 +475,7 @@ export function TransactionsPage() {
         />
 
         <MultiSelect
-          className="w-40"
+          className="w-full sm:w-40"
           placeholder="All types"
           options={TRANSACTION_TYPES.map((t) => ({ value: t, label: formatTypeLabel(t) }))}
           value={filters.transaction_type ?? []}
@@ -262,7 +488,7 @@ export function TransactionsPage() {
         />
 
         <MultiSelect
-          className="w-44"
+          className="w-full sm:w-44"
           placeholder="All categories"
           options={parentCategories.map((c) => ({ value: c.id, label: c.name }))}
           value={filters.category_uuid ?? []}
@@ -283,7 +509,7 @@ export function TransactionsPage() {
         />
 
         <MultiSelect
-          className="w-44"
+          className="w-full sm:w-44"
           placeholder="All subcategories"
           options={subcategoryOptions.map((c) => ({ value: c.id, label: c.name }))}
           value={filters.subcategory_uuid ?? []}
@@ -297,7 +523,7 @@ export function TransactionsPage() {
         />
 
         <MultiSelect
-          className="w-40"
+          className="w-full sm:w-40"
           placeholder="All tags"
           options={(tags ?? []).map((t) => ({
             value: t.id,
@@ -315,21 +541,21 @@ export function TransactionsPage() {
 
         <Input
           type="date"
-          className="w-36"
+          className="w-full sm:w-36"
           value={filters.date_from ?? ''}
           onChange={(e) => setFilter('date_from', e.target.value || undefined)}
           placeholder="From"
         />
         <Input
           type="date"
-          className="w-36"
+          className="w-full sm:w-36"
           value={filters.date_to ?? ''}
           onChange={(e) => setFilter('date_to', e.target.value || undefined)}
           placeholder="To"
         />
 
         <Input
-          className="w-48"
+          className="hidden sm:block sm:w-48"
           placeholder="Search description..."
           value={pendingSearch}
           onChange={(e) => setPendingSearch(e.target.value)}
@@ -341,7 +567,7 @@ export function TransactionsPage() {
           onBlur={() => setFilter('description_search', pendingSearch || undefined)}
         />
 
-        <Button variant="ghost" size="sm" onClick={clearFilters}>
+        <Button variant="ghost" size="sm" className="max-sm:h-11" onClick={clearFilters}>
           <X className="mr-1 h-3.5 w-3.5" />
           Clear
         </Button>
@@ -358,7 +584,67 @@ export function TransactionsPage() {
       ) : !transactions?.length ? (
         <p className="text-sm text-muted-foreground">No transactions found.</p>
       ) : (
-        <div className="rounded-md border">
+        <>
+        <div className="flex items-center gap-2 lg:hidden">
+            <span className="text-sm text-muted-foreground">Sort</span>
+            <Select
+              value={sortBy}
+              onValueChange={(v) => {
+                setSortBy(v);
+                setPage(0);
+              }}
+            >
+              <SelectTrigger className="flex-1">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {SORT_OPTIONS.map((o) => (
+                  <SelectItem key={o.value} value={o.value}>
+                    {o.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Button
+              variant="outline"
+              className="shrink-0"
+              onClick={() => {
+                setSortDesc((d) => !d);
+                setPage(0);
+              }}
+              aria-label={sortDesc ? 'Sorted descending' : 'Sorted ascending'}
+            >
+              {sortDesc ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
+              {sortDesc ? 'Desc' : 'Asc'}
+            </Button>
+          </div>
+          <ul className="flex flex-col gap-2 lg:hidden">
+            {transactions.map((tx) => (
+              <TransactionCard
+                key={tx.id}
+                tx={tx}
+                accountName={accountMap.get(tx.account_uuid)}
+                transferFlag={transferRowFlags.get(tx.id)}
+                onInbox={goToInbox}
+                onRemoveTag={(tagId) =>
+                  removeTagMutation.mutate({ transaction_uuid: tx.id, tag_uuid: tagId })
+                }
+                removingTag={removeTagMutation.isPending}
+                actions={
+                  <RowActions
+                    tx={tx}
+                    onEdit={() => openEdit(tx)}
+                    onDelete={() => setDeleteTarget(tx)}
+                    onTags={() => setTagsTargetId(tx.id)}
+                    onSplit={() => setSplitTarget(tx)}
+                    onAmortize={() => setAmortizeTarget(tx)}
+                    onRelationships={() => setRelationshipTarget(tx)}
+                  />
+                }
+              />
+            ))}
+          </ul>
+        <div className="hidden rounded-md border lg:block">
           <Table>
             <TableHeader>
               <TableRow>
@@ -392,7 +678,6 @@ export function TransactionsPage() {
             </TableHeader>
             <TableBody>
               {transactions.map((tx) => {
-                const isExpense = EXPENSE_TYPES.has(tx.transaction_type);
                 return (
                   <TableRow key={tx.id}>
                     <TableCell className="whitespace-nowrap text-sm">
@@ -433,6 +718,7 @@ export function TransactionsPage() {
                               type="button"
                               onClick={() => removeTagMutation.mutate({ transaction_uuid: tx.id, tag_uuid: tag.id })}
                               disabled={removeTagMutation.isPending}
+                              data-touch-target
                               className="ml-0.5 rounded-full hover:bg-white/20 cursor-pointer disabled:opacity-50"
                               aria-label={`Remove ${tag.tag_name}`}
                               title={tag.is_system ? `Remove ${tag.tag_name} from this transaction` : 'Remove tag'}
@@ -443,40 +729,13 @@ export function TransactionsPage() {
                         ))}
                       </div>
                     </TableCell>
-                    <TableCell
-                      className={`text-right font-medium tabular-nums ${
-                        tx.transaction_type === 'TRANSFER_IN' || tx.transaction_type === 'TRANSFER_OUT'
-                          ? 'text-muted-foreground'
-                          : isExpense
-                            ? 'text-red-500'
-                            : 'text-green-600'
-                      }`}
-                    >
-                      {isExpense ? `−${formatCurrency(tx.amount)}` : formatCurrency(tx.amount)}
+                    <TableCell className={`text-right font-medium tabular-nums ${amountClass(tx)}`}>
+                      {formatAmount(tx)}
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-1">
                         <Badge variant="secondary">{formatTypeLabel(tx.transaction_type)}</Badge>
-                        {transferRowFlags.get(tx.id) === 'suggestion' && (
-                          <button
-                            type="button"
-                            onClick={goToInbox}
-                            className="text-amber-600 hover:text-amber-700"
-                            title="Pending transfer suggestion — open inbox"
-                          >
-                            <ArrowLeftRight className="h-3.5 w-3.5" />
-                          </button>
-                        )}
-                        {transferRowFlags.get(tx.id) === 'orphan' && (
-                          <button
-                            type="button"
-                            onClick={goToInbox}
-                            className="text-muted-foreground hover:text-foreground"
-                            title="Orphan transfer — open inbox"
-                          >
-                            <AlertCircle className="h-3.5 w-3.5" />
-                          </button>
-                        )}
+                        <TransferFlag flag={transferRowFlags.get(tx.id)} onClick={goToInbox} />
                       </div>
                     </TableCell>
                     <TableCell>
@@ -491,53 +750,15 @@ export function TransactionsPage() {
                       {tx.comments ?? '—'}
                     </TableCell>
                     <TableCell>
-                      <div className="flex items-center gap-1">
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          className="h-7 w-7"
-                          title="Edit"
-                          onClick={() => openEdit(tx)}
-                        >
-                          <Pencil className="h-3.5 w-3.5" />
-                        </Button>
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          className="h-7 w-7 text-destructive hover:text-destructive"
-                          title="Delete"
-                          onClick={() => setDeleteTarget(tx)}
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </Button>
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button size="icon" variant="ghost" className="h-7 w-7">
-                              <MoreHorizontal className="h-3.5 w-3.5" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem onClick={() => setTagsTargetId(tx.id)}>
-                              <Tag className="mr-2 h-3.5 w-3.5" />
-                              Manage Tags
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => setSplitTarget(tx)}>
-                              <Scissors className="mr-2 h-3.5 w-3.5" />
-                              Split Categories
-                            </DropdownMenuItem>
-                            {!tx.split_allocations?.length && (
-                              <DropdownMenuItem onClick={() => setAmortizeTarget(tx)}>
-                                <CalendarRange className="mr-2 h-3.5 w-3.5" />
-                                Amortize
-                              </DropdownMenuItem>
-                            )}
-                            <DropdownMenuItem onClick={() => setRelationshipTarget(tx)}>
-                              <Link2 className="mr-2 h-3.5 w-3.5" />
-                              Relationships
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </div>
+                      <RowActions
+                        tx={tx}
+                        onEdit={() => openEdit(tx)}
+                        onDelete={() => setDeleteTarget(tx)}
+                        onTags={() => setTagsTargetId(tx.id)}
+                        onSplit={() => setSplitTarget(tx)}
+                        onAmortize={() => setAmortizeTarget(tx)}
+                        onRelationships={() => setRelationshipTarget(tx)}
+                      />
                     </TableCell>
                   </TableRow>
                 );
@@ -545,6 +766,7 @@ export function TransactionsPage() {
             </TableBody>
           </Table>
         </div>
+        </>
       )}
 
       {/* Pagination */}

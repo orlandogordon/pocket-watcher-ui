@@ -157,8 +157,8 @@ export function PreviewSession({ sessionId, onCancel, onConfirmed }: PreviewSess
 
   return (
     <div className="space-y-6">
-      {/* Header row */}
-      <div className="flex items-center justify-between">
+      {/* Header row: pinned while scrolling on small screens so Confirm stays reachable */}
+      <div className="flex items-center justify-between max-lg:sticky max-lg:top-0 max-lg:z-20 max-lg:-mx-4 max-lg:border-b max-lg:bg-background/95 max-lg:px-4 max-lg:py-2 max-lg:backdrop-blur sm:max-lg:-mx-6 sm:max-lg:px-6">
         <Button variant="outline" size="sm" onClick={handleBack}>
           ← Back
         </Button>
@@ -190,7 +190,7 @@ export function PreviewSession({ sessionId, onCancel, onConfirmed }: PreviewSess
 
       {/* TTL warning banner */}
       {showTtlWarning && (
-        <div className="flex items-center justify-between rounded-md border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-700">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-700">
           <div className="flex items-center gap-2">
             <Clock className="h-4 w-4" />
             Session expires in less than 1 hour.
@@ -216,23 +216,23 @@ export function PreviewSession({ sessionId, onCancel, onConfirmed }: PreviewSess
       )}
 
       {/* Summary stat cards */}
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
         <Card>
           <CardContent className="pt-4 pb-4">
             <p className="text-xs text-muted-foreground">Total Parsed</p>
-            <p className="text-2xl font-semibold">{summary.total_parsed}</p>
+            <p className="text-xl font-semibold sm:text-2xl">{summary.total_parsed}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="pt-4 pb-4">
             <p className="text-xs text-muted-foreground">Ready to Import</p>
-            <p className="text-2xl font-semibold text-green-600">{summary.ready_to_import}</p>
+            <p className="text-xl font-semibold sm:text-2xl text-green-600">{summary.ready_to_import}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="pt-4 pb-4">
             <p className="text-xs text-muted-foreground">Rejected</p>
-            <p className="text-2xl font-semibold text-muted-foreground">{summary.rejected}</p>
+            <p className="text-xl font-semibold sm:text-2xl text-muted-foreground">{summary.rejected}</p>
           </CardContent>
         </Card>
       </div>
@@ -277,7 +277,7 @@ export function PreviewSession({ sessionId, onCancel, onConfirmed }: PreviewSess
 
       {/* Tabbed sections */}
       <Tabs defaultValue="ready">
-        <TabsList>
+        <TabsList className="w-full sm:w-fit">
           <TabsTrigger value="ready">
             Ready to Import ({allReady.length})
           </TabsTrigger>

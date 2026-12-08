@@ -37,7 +37,7 @@ function StatCard({ title, value, valueClass }: { title: string; value: string; 
         <CardTitle className="text-sm font-medium text-muted-foreground">{title}</CardTitle>
       </CardHeader>
       <CardContent>
-        <p className={`text-2xl font-bold ${valueClass ?? ''}`}>{value}</p>
+        <p className={`text-xl font-bold sm:text-2xl ${valueClass ?? ''}`}>{value}</p>
       </CardContent>
     </Card>
   );
@@ -139,10 +139,10 @@ export function BudgetsPage() {
   const pickerYears = Array.from({ length: 6 }, (_, i) => now.getFullYear() - 5 + i);
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-4 space-y-4 sm:p-6 sm:space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Budget</h1>
+        <h1 className="text-xl font-bold sm:text-2xl">Budget</h1>
         <Button variant="outline" asChild>
           <Link to="/budgets/templates">
             <Settings2 className="h-4 w-4 mr-2" />
@@ -153,13 +153,13 @@ export function BudgetsPage() {
 
       {/* Month Navigation */}
       <div className="flex items-center justify-center gap-2">
-        <Button variant="ghost" size="icon" onClick={goPrev}>
+        <Button variant="ghost" size="icon" onClick={goPrev} aria-label="Previous month">
           <ChevronLeft className="h-4 w-4" />
         </Button>
 
         <Popover>
           <PopoverTrigger asChild>
-            <Button variant="outline" className="min-w-48 font-semibold">
+            <Button variant="outline" className="min-w-40 font-semibold sm:min-w-48">
               {MONTH_NAMES[month - 1]} {year}
             </Button>
           </PopoverTrigger>
@@ -210,7 +210,7 @@ export function BudgetsPage() {
           </PopoverContent>
         </Popover>
 
-        <Button variant="ghost" size="icon" onClick={goNext} disabled={isCurrentMonth}>
+        <Button variant="ghost" size="icon" onClick={goNext} disabled={isCurrentMonth} aria-label="Next month">
           <ChevronRight className="h-4 w-4" />
         </Button>
       </div>
@@ -223,7 +223,7 @@ export function BudgetsPage() {
           onValueChange={handleTemplateChange}
           disabled={assignTemplate.isPending}
         >
-          <SelectTrigger className="w-64">
+          <SelectTrigger className="min-w-0 flex-1 sm:w-64 sm:flex-none">
             <SelectValue placeholder="Select template" />
           </SelectTrigger>
           <SelectContent>
@@ -251,7 +251,7 @@ export function BudgetsPage() {
         const totalRemaining = totalAllocated - totalSpent;
         const pctUsed = totalAllocated > 0 ? (totalSpent / totalAllocated) * 100 : 0;
         return (
-          <div className="grid grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             <StatCard title="Total Allocated" value={formatCurrency(String(totalAllocated))} />
             <StatCard
               title="Total Spent"
@@ -301,8 +301,8 @@ export function BudgetsPage() {
                 <div key={`${item.category_uuid}-${item.subcategory_uuid ?? 'parent'}`}>
                   {/* Parent row */}
                   <div className="space-y-1.5">
-                    <div className="flex justify-between text-sm">
-                      <span className="font-medium">
+                    <div className="flex flex-wrap justify-between gap-x-2 text-sm">
+                      <span className="min-w-0 font-medium">
                         {item.subcategory_name
                           ? `${item.category_name} > ${item.subcategory_name}`
                           : item.category_name}
@@ -327,14 +327,14 @@ export function BudgetsPage() {
 
                   {/* Subcategory rows */}
                   {item.children.length > 0 && (
-                    <div className="ml-4 mt-2 space-y-2 border-l-2 pl-4">
+                    <div className="ml-2 mt-2 space-y-2 border-l-2 pl-3 sm:ml-4 sm:pl-4">
                       {item.children.map((sub) => {
                         const subPct = Math.min(100, sub.percentage_used ?? 0);
                         const subDisplayPct = sub.percentage_used ?? 0;
                         return (
                           <div key={`${sub.category_uuid}-${sub.subcategory_uuid}`} className="space-y-1">
-                            <div className="flex justify-between text-xs">
-                              <span className="text-muted-foreground">
+                            <div className="flex flex-wrap justify-between gap-x-2 text-xs">
+                              <span className="min-w-0 text-muted-foreground">
                                 {sub.subcategory_name ?? sub.category_name}
                               </span>
                               <span className={`tabular-nums ${progressTextColor(sub.status)}`}>
@@ -390,7 +390,7 @@ export function BudgetsPage() {
         const uncovered = totalMonthExpenses - budgetedSpent;
         if (uncovered < 0.01) return null;
         return (
-          <div className="flex items-center justify-between rounded-md border px-4 py-3 text-sm">
+          <div className="flex items-center justify-between gap-2 rounded-md border px-4 py-3 text-sm">
             <span className="text-muted-foreground">
               Spending outside budgeted categories
             </span>

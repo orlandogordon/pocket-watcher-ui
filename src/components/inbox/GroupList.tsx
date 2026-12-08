@@ -50,7 +50,7 @@ export function GroupList({
   });
 
   return (
-    <div className="flex w-80 shrink-0 flex-col gap-3 rounded-md border bg-background p-3">
+    <div className="flex h-[70dvh] w-full shrink-0 flex-col gap-3 rounded-md border bg-background p-3 lg:h-auto lg:w-80">
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-semibold">Groups</h2>
         <span className="text-xs text-muted-foreground">{remaining} to review</span>
@@ -71,7 +71,7 @@ export function GroupList({
       </Tabs>
 
       <Input
-        className="h-8"
+        className="h-8 max-sm:h-11"
         placeholder="Filter groups…"
         value={search}
         onChange={(e) => setSearch(e.target.value)}

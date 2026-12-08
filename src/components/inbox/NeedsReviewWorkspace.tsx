@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Inbox } from 'lucide-react';
+import { ArrowLeft, Inbox } from 'lucide-react';
+import { useIsWide } from '@/hooks/useMediaQuery';
 import { Button } from '@/components/ui/button';
 import { TransactionFormDialog } from '@/components/transactions/TransactionFormDialog';
 import { useBulkUpdateTransactions, useTransaction } from '@/hooks/useTransactions';
@@ -15,6 +16,8 @@ interface NeedsReviewWorkspaceProps {
 
 export function NeedsReviewWorkspace({ items }: NeedsReviewWorkspaceProps) {
   const bulk = useBulkUpdateTransactions();
+  // Below lg the list and the group detail are separate steps (list → detail → back).
+  const wide = useIsWide();
 
   const [mode, setMode] = useState<GroupMode>('merchant');
   // The user's explicit group pick. May be null (nothing picked yet) or stale
@@ -110,8 +113,12 @@ export function NeedsReviewWorkspace({ items }: NeedsReviewWorkspaceProps) {
     );
   }
 
+  const showList = wide || pickedKey === null;
+  const showDetail = wide || pickedKey !== null;
+
   return (
     <div className="flex min-h-0 flex-1 gap-4">
+      {showList && (
       <GroupList
         groups={groups}
         mode={mode}
@@ -119,17 +126,25 @@ export function NeedsReviewWorkspace({ items }: NeedsReviewWorkspaceProps) {
           setMode(m);
           setPickedKey(null);
         }}
-        activeKey={activeKey}
+        activeKey={wide ? activeKey : pickedKey}
         onSelect={setPickedKey}
         remaining={items.length}
       />
+      )}
 
-      <div className="flex min-h-0 flex-1 flex-col gap-3">
+      {showDetail && (
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
+        {!wide && (
+          <Button variant="ghost" size="sm" className="self-start" onClick={() => setPickedKey(null)}>
+            <ArrowLeft className="h-4 w-4" />
+            All groups
+          </Button>
+        )}
         {activeGroup ? (
           <>
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <h2 className="text-base font-semibold">{activeGroup.label}</h2>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex min-w-0 flex-wrap items-center gap-x-2">
+                <h2 className="min-w-0 truncate text-base font-semibold">{activeGroup.label}</h2>
                 <span className="text-sm text-muted-foreground">
                   {activeGroup.count} transactions
                 </span>
@@ -168,6 +183,7 @@ export function NeedsReviewWorkspace({ items }: NeedsReviewWorkspaceProps) {
           <p className="text-sm text-muted-foreground">Select a group to review.</p>
         )}
       </div>
+      )}
 
       <TransactionFormDialog
         open={formOpen}

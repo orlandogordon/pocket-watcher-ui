@@ -94,7 +94,7 @@ export function MultiSelect({
         {value.length > 0 && (
           <button
             type="button"
-            className="flex w-full items-center gap-1.5 border-b px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground"
+            className="flex w-full items-center gap-1.5 border-b px-3 py-2.5 text-xs text-muted-foreground hover:text-foreground sm:py-1.5"
             onClick={() => onChange([])}
           >
             <X className="h-3 w-3" />
@@ -108,7 +108,7 @@ export function MultiSelect({
             options.map((option) => (
               <label
                 key={option.value}
-                className="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-accent"
+                className="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-2.5 text-sm hover:bg-accent sm:py-1.5"
               >
                 <Checkbox
                   checked={selected.has(option.value)}

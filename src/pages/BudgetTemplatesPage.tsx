@@ -32,7 +32,7 @@ export function BudgetTemplatesPage() {
   });
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-4 space-y-4 sm:p-6 sm:space-y-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <Button variant="ghost" size="icon" asChild>
@@ -40,7 +40,7 @@ export function BudgetTemplatesPage() {
               <ArrowLeft className="h-4 w-4" />
             </Link>
           </Button>
-          <h1 className="text-2xl font-bold">Budget Templates</h1>
+          <h1 className="text-xl font-bold sm:text-2xl">Budget Templates</h1>
         </div>
         <Button onClick={openCreate}>
           <Plus className="h-4 w-4 mr-2" />

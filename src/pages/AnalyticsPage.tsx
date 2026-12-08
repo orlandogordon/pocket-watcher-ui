@@ -43,7 +43,7 @@ function StatCard({
         <CardTitle className="text-sm font-medium text-muted-foreground">{title}</CardTitle>
       </CardHeader>
       <CardContent>
-        <p className={cn('text-2xl font-bold', valueClass)}>{value}</p>
+        <p className={cn('text-xl font-bold sm:text-2xl', valueClass)}>{value}</p>
         {subtitle && <p className="text-xs text-muted-foreground mt-1">{subtitle}</p>}
       </CardContent>
     </Card>
@@ -178,10 +178,10 @@ export function AnalyticsPage() {
   }, []);
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-4 space-y-4 sm:p-6 sm:space-y-6">
       {/* Header + Controls */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-2xl font-bold">Analytics</h1>
+        <h1 className="text-xl font-bold sm:text-2xl">Analytics</h1>
         <div className="flex items-center gap-3">
           <Select value={String(year)} onValueChange={(v) => { setYear(Number(v)); setSelectedMonth(undefined); }}>
             <SelectTrigger className="w-28">
@@ -212,7 +212,7 @@ export function AnalyticsPage() {
       {data && (
         <>
           {/* Summary Cards */}
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 max-sm:[&>:first-child]:col-span-2">
             <StatCard
               title="Avg Monthly Income"
               value={formatCurrency(data.totals.avg_monthly_income)}
@@ -238,7 +238,7 @@ export function AnalyticsPage() {
             </CardHeader>
             <CardContent>
               <p className="text-xs text-muted-foreground mb-3">
-                Click a month to filter the category table below.
+                Select a month to filter the category table below.
               </p>
               {data.months_with_data === 0 ? (
                 <p className="text-sm text-muted-foreground py-8 text-center">
